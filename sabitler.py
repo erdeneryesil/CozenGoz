@@ -119,7 +119,18 @@ class HucreNokta(IntEnum):#hücrelerin sağ,sol,alt,üst kenarları ve merkez no
 
     def __str__(self):
         return f"HücreNokta : {self.name}"
-    
+
+class EtiketTip(IntEnum):
+    BASLIK=0
+    LISTE=1
+
+#Yarışmacının yarışma durumları
+class YarismaciDurum(IntEnum):
+    TAMAMLADI=0
+    YARISIYOR=1
+    SIRADA=2 #bekleyen yarışmacılar içerisindeki ilk yarışacak olan
+    BEKLIYOR=3
+
 
 #SABİT DEĞERLERİ İÇEREN STATİK SINIFLAR
 class SabitMetaClass(type):#sadece sabit değerleri içerecek olan statik sınıflar, bu sınıftan metaclass ile kalıtım alacak
@@ -227,18 +238,74 @@ class EkranSabit(metaclass=SabitMetaClass):
     MAKS_EKRAN_YUKSEKLIK_DIKEY=3840
     MAKS_EKRAN_GENISLIK_KARE=3840
     MAKS_EKRAN_YUKSEKLIK_KARE=3840
-                
+        
+    #PANEL_SOL, PANEL_SAG, PANEL_ALT, PANEL_UST, PANEL_YARISMA     
+    PANEL_IC_BOSLUK_ORAN=50
+    PANEL_DIS_BOSLUK_ORAN=50
+    PANEL_KENARLIK_KALINLIK_ORAN=400
+
     #solPanel,yarismaPanel,sagPanel genişlik oranları
-    SOL_PANEL_GENISLIK_ORAN=.15
-    SAHA_GENISLIK_ORAN=.7 #aynı zamanda, sahanın; ekran genişliğine oranı.
-    SAG_PANEL_GENISLIK_ORAN=.15
+    PANEL_SOL_GENISLIK_ORAN=.15
+    PANEL_YARISMA_GENISLIK_ORAN=.7 #aynı zamanda, sahanın; ekran genişliğine oranı.
+    PANEL_SAG_GENISLIK_ORAN=.15
 
     #yarışma panelinde; sahanın altında ve üstünde alan bırakıldı
-    SAHA_YUKSEKLIK_ORAN=.8
-    SAHA_UST_YUKSEKLIK_ORAN=.1
-    SAHA_ALT_YUKSEKLIK_ORAN=.1
+    PANEL_YARISMA_YUKSEKLIK_ORAN=.8
+    PANEL_UST_YUKSEKLIK_ORAN=.1
+    PANEL_ALT_YUKSEKLIK_ORAN=.1
 
-    BOSLUK_ORAN=100
+    #panel renk ayarları
+    PANEL_SOL_KENARLIK_RENK=(.118,.565,1,1)
+    PANEL_SOL_AYIRICI_RENK=(.118,.565,1,.1)
+    PANEL_SOL_ARKA_PLAN_RENK=(.2,.2,.2,.3)
+    
+    PANEL_SAG_KENARLIK_RENK=(1,.6,0,1)
+    PANEL_SAG_ARKA_PLAN_RENK=(.2,.2,.2,.3)
+    PANEL_ALT_KENARLIK_RENK=(.157,.843,.235,.5)
+    PANEL_ALT_ARKA_PLAN_RENK=(.2,.2,.2,.3)
+    PANEL_UST_KENARLIK_RENK=(.157,.843,.235,.5)
+    PANEL_UST_ARKA_PLAN_RENK=(.2,.2,.2,.3)
+    PANEL_YARISMA_KENARLIK_RENK=(.157,.843,.235,1)
+    PANEL_YARISMA_ARKA_PLAN_RENK=(.2,.2,.2,.3)
+
+    #etiket ayarları
+    RENK_ANAHTAR='renk'
+    METIN_ANAHTAR='metin'
+
+    ETIKET_YUKSEKLIK_ORAN_ANAHTAR='yukseklik_oran'
+    ETIKET_YAZI_BOYUT_ORAN_ANAHTAR='yazi_boyut'
+    ETIKET_IC_BOSLUK_ANAHTAR='ic_bosluk'
+
+
+    ETIKET_AYAR={
+        EtiketTip.BASLIK:{ETIKET_YUKSEKLIK_ORAN_ANAHTAR:20,ETIKET_YAZI_BOYUT_ORAN_ANAHTAR:3,ETIKET_IC_BOSLUK_ANAHTAR:20},
+        EtiketTip.LISTE:{ETIKET_YUKSEKLIK_ORAN_ANAHTAR:25,ETIKET_YAZI_BOYUT_ORAN_ANAHTAR:3,ETIKET_IC_BOSLUK_ANAHTAR:24}
+    }
+
+    YARISMACI_DURUM_AYAR={
+        RENK_ANAHTAR:{
+            YarismaciDurum.TAMAMLADI:(1,.6,0,1),
+            YarismaciDurum.YARISIYOR:(.157,.843,.235,1),
+            YarismaciDurum.SIRADA:(.118,.565,1,1),
+            YarismaciDurum.BEKLIYOR:(.059,.283,.5,1)
+        },
+        METIN_ANAHTAR:{
+            YarismaciDurum.TAMAMLADI:' [Tamamladı] ',
+            YarismaciDurum.YARISIYOR:' [Yarışıyor] ',
+            YarismaciDurum.SIRADA:' [Sırada] ',
+            YarismaciDurum.BEKLIYOR:' [Bekliyor] '
+        }  
+    }
+
+
+
+
+
+
+
+
+
+    
 
 
     #labirent çizimi ile alakalı değerler
@@ -246,6 +313,9 @@ class EkranSabit(metaclass=SabitMetaClass):
 
     #labirent görseli için : alt-üst(2+2), sol-sağ(2+2) taraflardan kenarlık kalınlığının 2 katı kadar küçültme yapılacak
     RENDER_KUCULTME_CARPAN=2
+
+
+
 
     @staticmethod
     def maks_saha_boyut(labirent_tip):#sahanın maks w-h, kenarlık kalınlık maks değerleri döndürür
@@ -261,8 +331,8 @@ class EkranSabit(metaclass=SabitMetaClass):
                 maks_ekran_yukseklik=EkranSabit.MAKS_EKRAN_YUKSEKLIK_KARE
 
         
-        maks_saha_genislik=maks_ekran_genislik*EkranSabit.SAHA_GENISLIK_ORAN
-        maks_saha_yukseklik=maks_ekran_yukseklik*EkranSabit.SAHA_YUKSEKLIK_ORAN
+        maks_saha_genislik=maks_ekran_genislik*EkranSabit.PANEL_YARISMA_GENISLIK_ORAN
+        maks_saha_yukseklik=maks_ekran_yukseklik*EkranSabit.PANEL_YARISMA_YUKSEKLIK_ORAN
 
         return {EkranSabit.MAKS_SAHA_GENISLIK_ANAHTAR:maks_saha_genislik,
             EkranSabit.MAKS_SAHA_YUKSEKLIK_ANAHTAR:maks_saha_yukseklik}

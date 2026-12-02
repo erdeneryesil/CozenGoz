@@ -145,7 +145,11 @@ class AcilirPencere(ModalView):
 
 class AnaPencere(Screen):
     def __init__(self,**kwargs):
-        super().__init__()
+        super().__init__(**kwargs)
+        self.__yarisma=None #Yarışmaya argüman olarak geçirilecek olan Saha nesnesi .kv dosyasından çekileceği için __yarisma nesnesi on_kv_post olayında oluşturulacak         
+
+    def on_kv_post(self, base_widget):
+        super().on_kv_post(base_widget)
         self.__yarisma=Yarisma(self.ids.saha)
     
     def yaris_baslat_tiklama(self):

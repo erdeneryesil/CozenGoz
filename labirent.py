@@ -295,14 +295,24 @@ class Labirent:
     #def __mesafe_hesapla(self,satir_numara1,sutun_numara1,satir_numara2,sutun_numara2):
         #return abs(satir_numara1-satir_numara2)+abs(sutun_numara1-sutun_numara2)
 
+from kivy.uix.boxlayout import BoxLayout
+            
 class Saha(Widget):
     def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        
+        super().__init__(**kwargs)     
+        self.yuklendi = False
+
+    def on_kv_post(self, base_widget):
+        if not self.yuklendi:
+            super().on_kv_post(base_widget)
+            self.yuklendi = True
+            print("saha yüklendi")
+
+    
 class Yarisma:
     def __init__(self,saha):
         self.__saha=saha # yarışmanın yapılacağı Widget nesnesi
-        
+
         self.__yarisma_saat=None
         self.__oyun_bitti=None
         self.__labirent=None
@@ -313,7 +323,9 @@ class Yarisma:
         self.__reseptor=None
         self.__reseptor_imaj=None
         self.__reseptor_guncellendi=None
-        
+
+
+
     def __baslangic_islemleri(self):
 
         self.__saha.bind(pos=self.guncelle_olculer, size=self.guncelle_olculer)
@@ -337,6 +349,7 @@ class Yarisma:
         self.__saha.add_widget(self.__reseptor_imaj)
 
         Clock.schedule_once(lambda dt: self.guncelle_olculer(self.__saha), 0) #pencere açılması tamamlandığında, boyutların güncellenmesi için
+
     
     def baslat(self):
         self.__baslangic_islemleri()
@@ -352,7 +365,9 @@ class Yarisma:
     def geri_sayim(self,dt):
         self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak,AnimasyonSabit.ANIMASYON_GECIKME)
 
+
     def yaris_tik_tak(self,dt):   
+
         if self.__goz_imaj.aksiyon!=GozAksiyon.BEKLE:
             self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak,AnimasyonSabit.ANIMASYON_GECIKME)
             return
@@ -424,6 +439,7 @@ class Yarisma:
         self.__goz_imaj.guncelle_olculer(goz_x,goz_y,self.__labirent_imaj.guncel_hucre_boyut,self.__labirent_imaj.guncel_kenarlik_tam)
 
         self.__reseptor_imaj.guncelle_olculer(self.__labirent_imaj.guncel_hucre_boyut)
+
 
     def __reseptor_guncelle(self):
         yon_fark = self.__goz_imaj.yon - Yon.baslangic()

@@ -20,16 +20,14 @@ from kivy.lang import Builder
 from pencereler import PencereYonetici
 
 
-Builder.load_file('dizayn.kv')
 
 
-from kivy.uix.widget import Widget
-class Pencere(Widget):
-    pass
+
     
 
 class Uygulama(App):
     def build(self):
+        Builder.load_file('dizayn.kv')
         self.title="ÇözenGöz"
         #self.roboLabirent=CozenGoz()
         #return self.roboLabirent

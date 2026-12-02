@@ -1,115 +1,237 @@
 #:kivy 2.3.1
+#:import Window kivy.core.window.Window
+
 #:import EkranSabit sabitler.EkranSabit
+#:import EtiketTip sabitler.EtiketTip
+#:import YarismaciDurum sabitler.YarismaciDurum
+
 #:import AnaPencereSabit sabitler.AnaPencereSabit
 #:import DikdortgenTip sabitler.DikdortgenTip
 
-<NeonPanel@BoxLayout>:
-    border_color: 0, 1, 0.4, 1
-    bg_color: 0.07, 0.09, 0.12, 0.95
-    orientation: 'vertical'
-    padding: 12
-    spacing: 10
-    canvas.before:
-        #Color:
-            #rgba: self.bg_color
-        #RoundedRectangle:
-            #pos: self.pos
-            #size: self.size
-            #radius: [10,]
+#:set PANEL_IC_BOSLUK Window.width/EkranSabit.PANEL_IC_BOSLUK_ORAN if Window.width>Window.height else Window.height/EkranSabit.PANEL_IC_BOSLUK_ORAN
+#:set PANEL_DIS_BOSLUK Window.width/EkranSabit.PANEL_DIS_BOSLUK_ORAN if Window.width>Window.height else Window.height/EkranSabit.PANEL_DIS_BOSLUK_ORAN
+#:set PANEL_KENARLIK_KALINLIK Window.width/EkranSabit.PANEL_KENARLIK_KALINLIK_ORAN if Window.width>Window.height else Window.height/EkranSabit.PANEL_KENARLIK_KALINLIK_ORAN
+#:set YATAY_AYIRICI_YUKSEKLIK PANEL_KENARLIK_KALINLIK*2
+#:set ETIKET_BASLIK_AYAR EkranSabit.ETIKET_AYAR[EtiketTip.BASLIK]
+#:set ETIKET_LISTE_AYAR EkranSabit.ETIKET_AYAR[EtiketTip.LISTE]
+
+
+<YatayAyirici@Widget>:
+    renk:0,0,0,0
+    size_hint_y: None
+    height: YATAY_AYIRICI_YUKSEKLIK
+
+    canvas:
         Color:
-            rgba: self.border_color
+            rgba: self.renk
+        Rectangle:
+            pos:self.x,self.y+self.height/3
+            size:self.width,self.height/3
+
+
+<Panel@BoxLayout>:
+    kenarlik_renk: 0, 0, 0, 0
+    arka_plan_renk: 0, 0, 0, 0
+
+    padding:PANEL_IC_BOSLUK
+
+    canvas.before:
+        Color:
+            rgba: self.arka_plan_renk
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [10,]
+        Color:
+            rgba: self.kenarlik_renk
         Line:
             rounded_rectangle: (self.x, self.y, self.width, self.height, 10)
-            width:1.5
+            width:PANEL_KENARLIK_KALINLIK
 
-<PencereYonetici>:
-    AnaPencere:
+<EtiketBaslik@Label>:
+    size_hint_y: None
+    height: (Window.height if Window.height < Window.width else Window.width) / ETIKET_BASLIK_AYAR[EkranSabit.ETIKET_YUKSEKLIK_ORAN_ANAHTAR]
+    font_size: self.height / ETIKET_BASLIK_AYAR[EkranSabit.ETIKET_YAZI_BOYUT_ORAN_ANAHTAR]
+    bold: True
+    text_size: self.width - dp(ETIKET_BASLIK_AYAR[EkranSabit.ETIKET_IC_BOSLUK_ANAHTAR]), None  # Liste kenarlarına yapışmaması için iç boşluk
+    halign: 'center'
+    valign: 'middle'
+
     
+<EtiketListe@Label>:
+    size_hint_y: None
+    height: (Window.height if Window.height < Window.width else Window.width) / ETIKET_LISTE_AYAR[EkranSabit.ETIKET_YUKSEKLIK_ORAN_ANAHTAR]
+    font_size: self.height / ETIKET_LISTE_AYAR[EkranSabit.ETIKET_YAZI_BOYUT_ORAN_ANAHTAR]
+    text_size: self.width - dp(ETIKET_LISTE_AYAR[EkranSabit.ETIKET_IC_BOSLUK_ANAHTAR]), None  # Liste kenarlarına yapışmaması için iç boşluk
+    halign: 'left'                       # Liste elemanları sola dayalı daha rahat okunur
+    valign: 'middle'  
+
 <DenemePencere>:
     name:"deneme_pencere"
     Label:
         text:"Burası Deneme Penceresi"
 
 
+
+
+
+
 <AnaPencere>:
-    bosluk: self.width/EkranSabit.BOSLUK_ORAN if self.width>self.height else self.height/EkranSabit.BOSLUK_ORAN
+    id:ana_pencere
+    name:'ana_pencere'
+    
     canvas.before:
         Color:
             rgba:AnaPencereSabit.RENK
         Rectangle:
             size:self.size
             pos:self.pos
-    id:ana_pencere
-    name:"ana_pencere"
     BoxLayout:
         orientation:'horizontal'
         size_hint:1,1
         
-        spacing:ana_pencere.bosluk
-        padding:ana_pencere.bosluk
+        spacing:PANEL_DIS_BOSLUK
+        padding:PANEL_DIS_BOSLUK
         
 
-        NeonPanel:
-            id:sol_panel
-            orientation:'vertical'
-            size_hint_x:EkranSabit.SOL_PANEL_GENISLIK_ORAN
-            #canvas.before:
-                #Color:
-                    #rgba:.2,.2,.2,1
-                #Rectangle:
-                    #size:self.size
-                    #pos:self.pos
+        Panel:
+            id:panel_sol
+            kenarlik_renk:EkranSabit.PANEL_SOL_KENARLIK_RENK
+            arka_plan_renk:EkranSabit.PANEL_SOL_ARKA_PLAN_RENK
 
-            Label:
-                text:"Sol Panel"
-            
-        NeonPanel:
             orientation:'vertical'
-            id:yarisma_panel
-            size_hint_x:EkranSabit.SAHA_GENISLIK_ORAN
+            size_hint_x:EkranSabit.PANEL_SOL_GENISLIK_ORAN
+
+            AnchorLayout:
+                anchor_x:'center'
+                anchor_y:'top'
+                size_hint_y:None
+                height:panel_sol_baslik.height
+                EtiketBaslik:
+                    id:panel_sol_baslik
+                    #canvas.before:
+                        #Color:
+                            #rgba:.1,.1,.1,1
+                        #Rectangle:
+                            #size:self.size
+                            #pos:self.pos
+                    text:"YARIŞMACILAR"
+                    color:EkranSabit.PANEL_SOL_KENARLIK_RENK
+
+
+            YatayAyirici:
+                renk:EkranSabit.PANEL_SOL_AYIRICI_RENK
+
+            ScrollView:
+                #size_hint_y: None
+                #height: (box_yarismaci.children[-1].height * 5) if box_yarismaci.children else 0
+                do_scroll_x: False
+                #size_hint_y: .3
+
+                BoxLayout:
+                    id: box_yarismaci
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height
+
+                    EtiketListe:
+                        text:"1." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.TAMAMLADI]+"Yarışmacı 1"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.TAMAMLADI]
+                    EtiketListe:
+                        text: "2." +EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.TAMAMLADI]+ "Yarışmacı 2"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.TAMAMLADI]
+                    EtiketListe:
+                        text: "3." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.YARISIYOR]+"Yarışmacı 3"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.YARISIYOR]
+                    EtiketListe:
+                        text: "4." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.SIRADA]+"Yarışmacı 4"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.SIRADA]
+                    EtiketListe:
+                        text: "5." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.BEKLIYOR]+"Yarışmacı 5"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.BEKLIYOR]
+                    EtiketListe:
+                        text: "6." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.BEKLIYOR]+"Yarışmacı 6"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.BEKLIYOR]
+                    EtiketListe:
+                        text: "7." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.BEKLIYOR]+"Yarışmacı 7"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.BEKLIYOR]
+                    EtiketListe:
+                        text: "8." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.BEKLIYOR]+"Yarışmacı 8"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.BEKLIYOR]
+                    EtiketListe:
+                        text: "9." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.BEKLIYOR]+"Yarışmacı 9"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.BEKLIYOR]
+                    EtiketListe:
+                        text: "10." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.BEKLIYOR]+"Yarışmacı 10"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.BEKLIYOR]        
+                    EtiketListe:
+                        text: "11." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.BEKLIYOR]+"Yarışmacı 11"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.BEKLIYOR]        
+                    EtiketListe:
+                        text: "12." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.BEKLIYOR]+"Yarışmacı 12"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.BEKLIYOR]        
+                    EtiketListe:
+                        text: "13." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.BEKLIYOR]+"Yarışmacı 13"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.BEKLIYOR]        
+                    EtiketListe:
+                        text: "14." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.BEKLIYOR]+"Yarışmacı 14"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.BEKLIYOR]        
+                    EtiketListe:
+                        text: "15." + EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.METIN_ANAHTAR][YarismaciDurum.BEKLIYOR]+"Yarışmacı 15"
+                        color:EkranSabit.YARISMACI_DURUM_AYAR[EkranSabit.RENK_ANAHTAR][YarismaciDurum.BEKLIYOR]        
+
+            Button:
+                text:"Rastgele Sırala"
+                size_hint_y:.1
+            YatayAyirici:
+                renk:EkranSabit.PANEL_SOL_AYIRICI_RENK
+            BoxLayout:
+                disabled:True
+                orientation:'vertical'
+
+                FileChooserIconView:
+                    path:"."
+                    filters: ['*.txt', '*.py','*.png']  # İstenen uzantılar
+                    multiselect:True
+
+                Button:
+                    text:"Yarışmacı Ekle"
+                    size_hint_y:.1
+
 
             
+        Panel:
+            id:panel_yarisma
+            kenarlik_renk:EkranSabit.PANEL_YARISMA_KENARLIK_RENK
+            arka_plan_renk:EkranSabit.PANEL_YARISMA_ARKA_PLAN_RENK
+            orientation:'vertical'
+            size_hint_x:EkranSabit.PANEL_YARISMA_GENISLIK_ORAN
             
-            NeonPanel:
+            Panel:
+                id:panel_ust
+                kenarlik_renk:EkranSabit.PANEL_UST_KENARLIK_RENK
+                arka_plan_renk:EkranSabit.PANEL_UST_ARKA_PLAN_RENK
                 orientation:'horizontal'
-                size_hint_y:EkranSabit.SAHA_UST_YUKSEKLIK_ORAN
-                #canvas.before:
-                    #Color:
-                        #rgba:.2,.2,.2,1
-                    #Rectangle:
-                        #size:self.size
-                        #pos:self.pos
+                size_hint_y:EkranSabit.PANEL_UST_YUKSEKLIK_ORAN
+
                 Label:
-                    text:'Üst Panel'
-            
-            
-                
-                
-                    
+                    text:'Panel Üst'
+
             Saha:
                 id:saha
-                size_hint_y:EkranSabit.SAHA_YUKSEKLIK_ORAN
-
-                #canvas.before:
-                    #Color:
-                        #rgba:AnaPencereSabit.SAHA_RENK
-                        #rgba: 0.1, 0.5, 0.2, 1  
-                    #Rectangle:
-                        #size:self.size
-                        #pos:self.pos
+                size_hint_y:EkranSabit.PANEL_YARISMA_YUKSEKLIK_ORAN
 
 
-            NeonPanel:
+
+            Panel:
+                id:panel_alt
+                kenarlik_renk:EkranSabit.PANEL_ALT_KENARLIK_RENK
+                arka_plan_renk:EkranSabit.PANEL_ALT_ARKA_PLAN_RENK
                 orientation:'horizontal'
-                size_hint_y:EkranSabit.SAHA_ALT_YUKSEKLIK_ORAN
-                #canvas.before:
-                    #Color:
-                        #rgba:.2,.2,.2,1
-                    #Rectangle:
-                        #size:self.size
-                        #pos:self.pos
+                size_hint_y:EkranSabit.PANEL_ALT_YUKSEKLIK_ORAN
+
                 Label:
-                    text:"Alt Panel"
+                    text:"Panel Alt"
                 
                 Button:
                     text:"Başlat"
@@ -117,15 +239,20 @@
                     
 
 
-        NeonPanel:
-            orientation:'vertical'
+        Panel:
             id:sag_panel
-            size_hint_x:EkranSabit.SAG_PANEL_GENISLIK_ORAN
-            #canvas.before:
-                #Color:
-                    #rgba:.2,.2,.2,1
-                #Rectangle:
-                    #size:self.size
-                    #pos:self.pos
+            kenarlik_renk:EkranSabit.PANEL_SAG_KENARLIK_RENK
+            arka_plan_renk:EkranSabit.PANEL_SAG_ARKA_PLAN_RENK
+            orientation:'vertical'
+            size_hint_x:EkranSabit.PANEL_SAG_GENISLIK_ORAN
+
             Label:
-                text:"Sağ Panel"
+                text:"Panel Sağ"
+
+
+
+
+
+
+<PencereYonetici>:    
+    AnaPencere:
