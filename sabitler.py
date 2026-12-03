@@ -123,15 +123,27 @@ class HucreNokta(IntEnum):#hücrelerin sağ,sol,alt,üst kenarları ve merkez no
 class EtiketTip(IntEnum):
     BASLIK=0
     LISTE=1
+    YARISMACI_DURUM_LISTE=2
+    SKOR_LISTE=3
+
+class MadalyaTip(IntEnum):
+    ALTIN=0
+    GUMUS=1
+    BRONZ=2
+    YOK=3
 
 #Yarışmacının yarışma durumları
-class YarismaciDurum(IntEnum):
+class YarismaciDurumTip(IntEnum):
     TAMAMLADI=0
     YARISIYOR=1
     SIRADA=2 #bekleyen yarışmacılar içerisindeki ilk yarışacak olan
     BEKLIYOR=3
 
-
+class EtiketBaslikTip(IntEnum):
+    BASLIK1=0   #en büyük başlık
+    BASLIK2=1
+    BASLIK3=2
+        
 #SABİT DEĞERLERİ İÇEREN STATİK SINIFLAR
 class SabitMetaClass(type):#sadece sabit değerleri içerecek olan statik sınıflar, bu sınıftan metaclass ile kalıtım alacak
     """Sınıf seviyesindeki özniteliklerin değiştirilmesini veya silinmesini engeller."""
@@ -258,9 +270,14 @@ class EkranSabit(metaclass=SabitMetaClass):
     PANEL_SOL_KENARLIK_RENK=(.118,.565,1,1)
     PANEL_SOL_AYIRICI_RENK=(.118,.565,1,.1)
     PANEL_SOL_ARKA_PLAN_RENK=(.2,.2,.2,.3)
+
     
     PANEL_SAG_KENARLIK_RENK=(1,.6,0,1)
+    PANEL_SAG_AYIRICI_RENK=(1,.6,0,1)
     PANEL_SAG_ARKA_PLAN_RENK=(.2,.2,.2,.3)
+    
+    PANEL_SAG_ARKA_PLAN_RENK=(.2,.2,.2,.3)
+
     PANEL_ALT_KENARLIK_RENK=(.157,.843,.235,.5)
     PANEL_ALT_ARKA_PLAN_RENK=(.2,.2,.2,.3)
     PANEL_UST_KENARLIK_RENK=(.157,.843,.235,.5)
@@ -269,43 +286,59 @@ class EkranSabit(metaclass=SabitMetaClass):
     PANEL_YARISMA_ARKA_PLAN_RENK=(.2,.2,.2,.3)
 
     #etiket ayarları
-    RENK_ANAHTAR='renk'
     METIN_ANAHTAR='metin'
+    METIN_RENK_ANAHTAR='metin_renk'
+    ARKA_PLAN_RENK_ANAHTAR='arka_plan_renk'
 
+    ETIKET_BASLIK_TIP_ANAHTAR='etiket_baslik_tip'
     ETIKET_YUKSEKLIK_ORAN_ANAHTAR='yukseklik_oran'
     ETIKET_YAZI_BOYUT_ORAN_ANAHTAR='yazi_boyut'
     ETIKET_IC_BOSLUK_ANAHTAR='ic_bosluk'
 
 
     ETIKET_AYAR={
-        EtiketTip.BASLIK:{ETIKET_YUKSEKLIK_ORAN_ANAHTAR:20,ETIKET_YAZI_BOYUT_ORAN_ANAHTAR:3,ETIKET_IC_BOSLUK_ANAHTAR:20},
+        EtiketTip.BASLIK:{
+        ETIKET_YUKSEKLIK_ORAN_ANAHTAR:{EtiketBaslikTip.BASLIK1:20,EtiketBaslikTip.BASLIK2:22,EtiketBaslikTip.BASLIK3:24},
+        ETIKET_YAZI_BOYUT_ORAN_ANAHTAR:{EtiketBaslikTip.BASLIK1:3,EtiketBaslikTip.BASLIK2:3.25,EtiketBaslikTip.BASLIK3:3.5},
+        ETIKET_IC_BOSLUK_ANAHTAR:{EtiketBaslikTip.BASLIK1:15,EtiketBaslikTip.BASLIK2:13,EtiketBaslikTip.BASLIK3:10}},
+
         EtiketTip.LISTE:{ETIKET_YUKSEKLIK_ORAN_ANAHTAR:25,ETIKET_YAZI_BOYUT_ORAN_ANAHTAR:3,ETIKET_IC_BOSLUK_ANAHTAR:24}
     }
 
-    YARISMACI_DURUM_AYAR={
-        RENK_ANAHTAR:{
-            YarismaciDurum.TAMAMLADI:(1,.6,0,1),
-            YarismaciDurum.YARISIYOR:(.157,.843,.235,1),
-            YarismaciDurum.SIRADA:(.118,.565,1,1),
-            YarismaciDurum.BEKLIYOR:(.059,.283,.5,1)
+    
+    ETIKET_YARISMACI_DURUM_AYAR={
+        METIN_RENK_ANAHTAR:{
+            YarismaciDurumTip.TAMAMLADI:(1,.6,0,1),
+            YarismaciDurumTip.YARISIYOR:(.157,.843,.235,1),
+            YarismaciDurumTip.SIRADA:(.118,.565,1,1),
+            YarismaciDurumTip.BEKLIYOR:(.059,.283,.5,1)
         },
         METIN_ANAHTAR:{
-            YarismaciDurum.TAMAMLADI:' [Tamamladı] ',
-            YarismaciDurum.YARISIYOR:' [Yarışıyor] ',
-            YarismaciDurum.SIRADA:' [Sırada] ',
-            YarismaciDurum.BEKLIYOR:' [Bekliyor] '
+            YarismaciDurumTip.TAMAMLADI:' [Tamamladı] ',
+            YarismaciDurumTip.YARISIYOR:' [Yarışıyor] ',
+            YarismaciDurumTip.SIRADA:' [Sırada] ',
+            YarismaciDurumTip.BEKLIYOR:' [Bekliyor] '
         }  
+    }
+
+    ETIKET_SKOR_AYAR={
+        METIN_RENK_ANAHTAR:{
+            MadalyaTip.ALTIN:(0,0,0,1),
+            MadalyaTip.GUMUS:(0,0,0,1),
+            MadalyaTip.BRONZ:(0,0,0,1),
+            MadalyaTip.YOK:(1,1,1,1)
+        },
+        ARKA_PLAN_RENK_ANAHTAR:{
+            MadalyaTip.ALTIN:(.937, .794, .015,1),
+            MadalyaTip.GUMUS:(.769,.769,.769,1),
+            MadalyaTip.BRONZ:(.804, .498, .196,1),
+            MadalyaTip.YOK:(0,0,0,0)
+        }
     }
 
 
 
 
-
-
-
-
-
-    
 
 
     #labirent çizimi ile alakalı değerler
