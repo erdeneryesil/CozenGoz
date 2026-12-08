@@ -10,7 +10,7 @@ from kivy.graphics import Color, Line, Ellipse, Fbo
 
 
 from temel import Konum#,Denetle
-from sabitler import HucreSabit,HucreNokta,LabirentSabit,AnimasyonSabit,DikdortgenTip,DuvarDurum,Yon,GozTip,GozAksiyon,Hareket,Yon,ReseptorKonum
+from sabitler import AnahtarSabit,HucreSabit,HucreNokta,LabirentSabit,AnimasyonSabit,DikdortgenTip,DuvarDurum,Yon,GozTip,GozAksiyon,Hareket,Yon,ReseptorKonum
 from yarismaci import BenimGozum
 from goz import Reseptor
 
@@ -75,10 +75,10 @@ class Labirent:
         self.__cozum_yolu=[]
 
         rastgele_deger=self.__rastgele_baslangic_bitis_belirle()
-        self.__baslangic_satir_numara=rastgele_deger[LabirentSabit.BASLANGIC_SATIR_NUMARA_ANAHTAR]
-        self.__baslangic_sutun_numara=rastgele_deger[LabirentSabit.BASLANGIC_SUTUN_NUMARA_ANAHTAR]
-        self.__bitis_satir_numara=rastgele_deger[LabirentSabit.BITIS_SATIR_NUMARA_ANAHTAR]
-        self.__bitis_sutun_numara=rastgele_deger[LabirentSabit.BITIS_SUTUN_NUMARA_ANAHTAR]
+        self.__baslangic_satir_numara=rastgele_deger[AnahtarSabit.BASLANGIC_SATIR_NUMARA]
+        self.__baslangic_sutun_numara=rastgele_deger[AnahtarSabit.BASLANGIC_SUTUN_NUMARA]
+        self.__bitis_satir_numara=rastgele_deger[AnahtarSabit.BITIS_SATIR_NUMARA]
+        self.__bitis_sutun_numara=rastgele_deger[AnahtarSabit.BITIS_SUTUN_NUMARA]
         
         self.__cozum_yolu=self.__olustur_cozum_yolu()
         self.__hucreler=self.__olustur_hucreler()
@@ -130,22 +130,22 @@ class Labirent:
     def komsu_hucreler(self,hucre,taslak_hucre_mi=False):#taslak_hucre_mi=ön hücre mi(self.__taslak_hucreler) yoksa, oluşturulmuş labirentin hücreleri mi(self.__hucre)
         hucreler=self.__taslak_hucreler if taslak_hucre_mi else self.__hucreler
 
-        komsu_hucreler={Yon.SOL:None,Yon.ALT:None,Yon.SAG:None,Yon.UST:None,HucreSabit.SAYI_ANAHTAR:0}
+        komsu_hucreler={Yon.SOL:None,Yon.ALT:None,Yon.SAG:None,Yon.UST:None,AnahtarSabit.SAYI:0}
         if hucre.satir_numarasi+1<self.__satir_sayisi:#altında komşu var mı
             komsu_hucreler[Yon.ALT]=hucreler[hucre.satir_numarasi+1][hucre.sutun_numarasi]
-            komsu_hucreler[HucreSabit.SAYI_ANAHTAR]+=1
+            komsu_hucreler[AnahtarSabit.SAYI]+=1
         
         if hucre.satir_numarasi-1>=0:#üstünde satir var mı
             komsu_hucreler[Yon.UST]=hucreler[hucre.satir_numarasi-1][hucre.sutun_numarasi]
-            komsu_hucreler[HucreSabit.SAYI_ANAHTAR]+=1
+            komsu_hucreler[AnahtarSabit.SAYI]+=1
         
         if hucre.sutun_numarasi+1<self.__sutun_sayisi:#sağında komşu var mı
             komsu_hucreler[Yon.SAG]=hucreler[hucre.satir_numarasi][hucre.sutun_numarasi+1]
-            komsu_hucreler[HucreSabit.SAYI_ANAHTAR]+=1
+            komsu_hucreler[AnahtarSabit.SAYI]+=1
 
         if hucre.sutun_numarasi-1>=0:#solunda komşu var mı
             komsu_hucreler[Yon.SOL]=hucreler[hucre.satir_numarasi][hucre.sutun_numarasi-1]
-            komsu_hucreler[HucreSabit.SAYI_ANAHTAR]+=1
+            komsu_hucreler[AnahtarSabit.SAYI]+=1
         return komsu_hucreler
 
     def duvar(self,hucre1,hucre2,taslak_hucre_duvar_mi=False):#taslak_hucre_duvar_mi=ön hücrenin duvarı mı(self.__taslak_hucre_duvarlar) yoksa, oluşturulmuş labirentin hücrelerinin duvarları mı(self.__duvarlar)
@@ -156,12 +156,12 @@ class Labirent:
                 
         if hucre1.satir_numarasi==hucre2.satir_numarasi:#aynı satırdaki hücreler arasındaki bir duvar ise
             if hucre2.sutun_numarasi<hucre1.sutun_numarasi:#hücre2 küçük indisli ise
-                return duvarlar[LabirentSabit.SATIR_ANAHTAR][hucre2.satir_numarasi][hucre2.sutun_numarasi]
-            return duvarlar[LabirentSabit.SATIR_ANAHTAR][hucre1.satir_numarasi][hucre1.sutun_numarasi]#hücre1 küçük indisli ise
+                return duvarlar[AnahtarSabit.SATIR][hucre2.satir_numarasi][hucre2.sutun_numarasi]
+            return duvarlar[AnahtarSabit.SATIR][hucre1.satir_numarasi][hucre1.sutun_numarasi]#hücre1 küçük indisli ise
         else:#aynı sütundaki hücreler arasındaki bir duvar ise
             if hucre2.satir_numarasi<hucre1.satir_numarasi:#hücre2 küçük indisli ise
-                return duvarlar[LabirentSabit.SUTUN_ANAHTAR][hucre2.sutun_numarasi][hucre2.satir_numarasi]    
-            return duvarlar[LabirentSabit.SUTUN_ANAHTAR][hucre1.sutun_numarasi][hucre1.satir_numarasi]#hücre1 küçük indisli ise
+                return duvarlar[AnahtarSabit.SUTUN][hucre2.sutun_numarasi][hucre2.satir_numarasi]    
+            return duvarlar[AnahtarSabit.SUTUN][hucre1.sutun_numarasi][hucre1.satir_numarasi]#hücre1 küçük indisli ise
 
     def __olustur_cozum_yolu(self):
         cozum_yolu=[]
@@ -195,7 +195,7 @@ class Labirent:
     def __sec_rastgele_komsu_hucre(self,hucre):
         komsu_hucreler=self.komsu_hucreler(hucre,True)
         
-        if komsu_hucreler[HucreSabit.SAYI_ANAHTAR]==0:
+        if komsu_hucreler[AnahtarSabit.SAYI]==0:
             return None
         
         tum_komsu_hucreler_isaretli=True
@@ -236,14 +236,14 @@ class Labirent:
         return self.__taslak_hucreler
 
     def __olustur_taslak_hucre_duvarlar(self):
-        duvarlar={LabirentSabit.SATIR_ANAHTAR:[],LabirentSabit.SUTUN_ANAHTAR:[]}
+        duvarlar={AnahtarSabit.SATIR:[],AnahtarSabit.SUTUN:[]}
         #satırlarda bulunan duvarlar oluşturuluyor
         for satir_numarasi in range(self.__satir_sayisi):
             satir_duvarlar=[]
             for sutun_numarasi in range(self.__sutun_sayisi-1):
                 duvar=Duvar()
                 satir_duvarlar.append(duvar)
-            duvarlar[LabirentSabit.SATIR_ANAHTAR].append(satir_duvarlar)
+            duvarlar[AnahtarSabit.SATIR].append(satir_duvarlar)
 
         #sutunlarda bulunan duvarlar oluşturuluyor
         for sutun_numarasi in range(self.__sutun_sayisi):
@@ -251,7 +251,7 @@ class Labirent:
             for satir_numarasi in range(self.__satir_sayisi-1):
                 duvar=Duvar()
                 sutun_duvarlar.append(duvar)
-            duvarlar[LabirentSabit.SUTUN_ANAHTAR].append(sutun_duvarlar)
+            duvarlar[AnahtarSabit.SUTUN].append(sutun_duvarlar)
 
         return duvarlar
     
@@ -265,11 +265,11 @@ class Labirent:
         #satırlarda bulunan duvarlar kapatılıyor
         for satir_numarasi in range(self.__satir_sayisi):
             for sutun_numarasi in range(self.__sutun_sayisi-1):
-                self.__duvarlar[LabirentSabit.SATIR_ANAHTAR][satir_numarasi][sutun_numarasi].kapat()
+                self.__duvarlar[AnahtarSabit.SATIR][satir_numarasi][sutun_numarasi].kapat()
                 
         for sutun_numarasi in range(self.__sutun_sayisi):
             for satir_numarasi in range(self.__satir_sayisi-1):
-                self.__duvarlar[LabirentSabit.SUTUN_ANAHTAR][sutun_numarasi][satir_numarasi].kapat()
+                self.__duvarlar[AnahtarSabit.SUTUN][sutun_numarasi][satir_numarasi].kapat()
     
     def __rastgele_baslangic_bitis_belirle(self):#labirentin başlangıç ve bitiş hücreleri rastgele belirleniyor
 
@@ -284,10 +284,10 @@ class Labirent:
             baslangic_sutun_numarasi=random.randint(0,self.__sutun_sayisi-1)
             bitis_sutun_numara=random.randint(0,self.__sutun_sayisi-1)
 
-        return {LabirentSabit.BASLANGIC_SATIR_NUMARA_ANAHTAR:baslangic_satir_numarasi,
-            LabirentSabit.BASLANGIC_SUTUN_NUMARA_ANAHTAR:baslangic_sutun_numarasi,
-            LabirentSabit.BITIS_SATIR_NUMARA_ANAHTAR:bitis_satir_numara,
-            LabirentSabit.BITIS_SUTUN_NUMARA_ANAHTAR:bitis_sutun_numara}
+        return {AnahtarSabit.BASLANGIC_SATIR_NUMARA:baslangic_satir_numarasi,
+            AnahtarSabit.BASLANGIC_SUTUN_NUMARA:baslangic_sutun_numarasi,
+            AnahtarSabit.BITIS_SATIR_NUMARA:bitis_satir_numara,
+            AnahtarSabit.BITIS_SUTUN_NUMARA:bitis_sutun_numara}
         
     #def __maksimum_mesafe(self):#labirentin birbirlerine en uzak olan hücrelerin arasındaki mesafe
         #return self.__satir_sayisi-1+self.__sutun_sayisi-1
@@ -300,17 +300,15 @@ from kivy.uix.boxlayout import BoxLayout
 class Saha(Widget):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)     
-        self.yuklendi = False
 
-    def on_kv_post(self, base_widget):
-        if not self.yuklendi:
-            super().on_kv_post(base_widget)
-            self.yuklendi = True
-            print("saha yüklendi")
+    
+    #def on_kv_post(self, base_widget):
+        #super().on_kv_post(base_widget)
 
     
 class Yarisma:
     def __init__(self,saha):
+
         self.__saha=saha # yarışmanın yapılacağı Widget nesnesi
 
         self.__yarisma_saat=None
@@ -324,13 +322,9 @@ class Yarisma:
         self.__reseptor_imaj=None
         self.__reseptor_guncellendi=None
 
-
+       
 
     def __baslangic_islemleri(self):
-
-        self.__saha.bind(pos=self.guncelle_olculer, size=self.guncelle_olculer)
-                
-
         self.__labirent=Labirent(8,10)#Labirent(20,5)
         self.__labirent_imaj=LabirentStatikImaj(self.__labirent)
         self.__labirent_imaj.texture.save("labirent_sablonu.png")
@@ -348,9 +342,13 @@ class Yarisma:
         self.__saha.add_widget(self.__goz_imaj)
         self.__saha.add_widget(self.__reseptor_imaj)
 
-        Clock.schedule_once(lambda dt: self.guncelle_olculer(self.__saha), 0) #pencere açılması tamamlandığında, boyutların güncellenmesi için
+        self.__saha.bind(pos=self.guncelle_olculer, size=self.guncelle_olculer)
 
-    
+        self.guncelle_olculer()
+
+        self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak,AnimasyonSabit.ANIMASYON_GECIKME)
+
+
     def baslat(self):
         self.__baslangic_islemleri()
 
@@ -359,13 +357,10 @@ class Yarisma:
         self.__goz_hucre=self.__labirent.baslangic_hucre
         self.__goz_imaj.bekle()
 
-        self.__yarisma_saat=Clock.schedule_once(self.geri_sayim,AnimasyonSabit.GERI_SAYIM_GECIKME)
-
-
     def geri_sayim(self,dt):
         self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak,AnimasyonSabit.ANIMASYON_GECIKME)
-
-
+            
+            
     def yaris_tik_tak(self,dt):   
 
         if self.__goz_imaj.aksiyon!=GozAksiyon.BEKLE:

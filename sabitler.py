@@ -132,6 +132,15 @@ class MadalyaTip(IntEnum):
     BRONZ=2
     YOK=3
 
+class PanelTip(IntEnum):
+    SOL=0
+    YARISMA=1   #UST,SAHA,ALT
+    YARISMA_UST=2
+    YARISMA_SAHA=3
+    YARISMA_ALT=4
+    SAG=5
+
+    DIGER=6
 #Yarışmacının yarışma durumları
 class YarismaciDurumTip(IntEnum):
     TAMAMLADI=0
@@ -143,6 +152,7 @@ class EtiketBaslikTip(IntEnum):
     BASLIK1=0   #en büyük başlık
     BASLIK2=1
     BASLIK3=2
+    BASLIK4=3
         
 #SABİT DEĞERLERİ İÇEREN STATİK SINIFLAR
 class SabitMetaClass(type):#sadece sabit değerleri içerecek olan statik sınıflar, bu sınıftan metaclass ile kalıtım alacak
@@ -152,6 +162,34 @@ class SabitMetaClass(type):#sadece sabit değerleri içerecek olan statik sını
 
     def __delattr__(cls, name):
         raise AttributeError(f"'{cls.__name__}' statik bir sınıftır; '{name}' sabiti silinemez.")
+
+class AnahtarSabit(metaclass=SabitMetaClass):
+    BASLANGIC="baslangic"
+    BITIS="bitis"
+    YOL="yol"
+    RENK="renk"
+    UZUNLUK_CARPAN="uzunluk_carpan"
+    SAYI="sayi"
+
+    MAKS_SAHA_GENISLIK="maks_saha_genislik"
+    MAKS_SAHA_YUKSEKLIK="maks_saha_yukseklik"
+    MAKS_KENARLIK_YARIM="maks_kenarlik_yarim"
+    
+    METIN='metin'
+    METIN_RENK='metin_renk'
+    ARKA_PLAN_RENK='arka_plan_renk'
+
+    BASLIK_TIP='etiket_baslik_tip'
+    YUKSEKLIK_ORAN='yukseklik_oran'
+    YAZI_BOYUT_ORAN='yazi_boyut'
+    IC_BOSLUK='ic_bosluk'
+
+    SATIR="satir"
+    SUTUN="sutun"
+    BASLANGIC_SATIR_NUMARA="baslangic_satir_numara"
+    BASLANGIC_SUTUN_NUMARA="baslangic_sutun_numara"
+    BITIS_SATIR_NUMARA="bitis_satir_numara"
+    BITIS_SUTUN_NUMARA="bitis_sutun_numara"
 
 class ImajSabit(metaclass=SabitMetaClass):
     DIZIN={ImajTip.RESEPTOR_IMAJ:"assets/reseptor",ImajTip.GOZ_IMAJ:"assets/goz"}
@@ -219,30 +257,34 @@ class ImajSabit(metaclass=SabitMetaClass):
             }
 
 class HucreSabit(metaclass=SabitMetaClass):
-    TIP_BASLANGIC_ANAHTAR="baslangic"
-    TIP_BITIS_ANAHTAR="bitis"
-    TIP_YOL_ANAHTAR="yol"
-    TIP_RENK_ANAHTAR="renk"
-    TIP_UZUNLUK_CARPAN_ANAHTAR="uzunluk_carpan"
-    SAYI_ANAHTAR="sayi"
     TIP={
-        TIP_BASLANGIC_ANAHTAR:{
-            TIP_RENK_ANAHTAR:(56/255, 189/255, 248/255,1),
-            TIP_UZUNLUK_CARPAN_ANAHTAR:.15},
-        TIP_BITIS_ANAHTAR:{
-            TIP_RENK_ANAHTAR:(245/255, 158/255, 11/255,1),
-            TIP_UZUNLUK_CARPAN_ANAHTAR:.15},
-        TIP_YOL_ANAHTAR:{
-            TIP_RENK_ANAHTAR:(51/255, 65/255, 85/255,1),
-            TIP_UZUNLUK_CARPAN_ANAHTAR:.1}
+        AnahtarSabit.BASLANGIC:{
+            AnahtarSabit.RENK:(0.220, 0.741, 0.973, 1),
+
+            AnahtarSabit.UZUNLUK_CARPAN:.15},
+        AnahtarSabit.BITIS:{
+            AnahtarSabit.RENK:(0.984, 0.573, 0.235, 1),
+            AnahtarSabit.UZUNLUK_CARPAN:.25},
+        AnahtarSabit.YOL:{
+            AnahtarSabit.RENK:(0.200, 0.255, 0.333, 1),
+            AnahtarSabit.UZUNLUK_CARPAN:.1}
         }
+class PanelSabit(metaclass=SabitMetaClass): 
+    IC_BOSLUK_ORAN=50
+    DIS_BOSLUK_ORAN=50
+    KENARLIK_KALINLIK_ORAN=400
+
+    ARKA_PLAN_RENK=(0.118, 0.161, 0.231, 1)
+    GENISLIK_ORAN={PanelTip.SOL:.15,PanelTip.SAG:.15,PanelTip.YARISMA:.7}
+    YUKSEKLIK_ORAN={PanelTip.YARISMA_UST:.05,PanelTip.YARISMA_SAHA:.9,PanelTip.YARISMA_ALT:.05}
+    KENARLIK_RENK={PanelTip.SOL:(0.220, 0.741, 0.973, 1),PanelTip.SAG:(0.984, 0.749, 0.141, 1),PanelTip.YARISMA:(0.204, 0.827, 0.600, 1)}
+    
+class AyiriciSabit(metaclass=SabitMetaClass):
+    KENARLIK_KALINLIK_ORAN=300
+    RENK=(0.200, 0.255, 0.333, 1)
 
 class EkranSabit(metaclass=SabitMetaClass):
 
-    MAKS_SAHA_GENISLIK_ANAHTAR="MAKS_SAHA_GENISLIK"
-    MAKS_SAHA_YUKSEKLIK_ANAHTAR="MAKS_SAHA_YUKSEKLIK"
-    MAKS_KENARLIK_YARIM_ANAHTAR="MAKS_KENARLIK_YARIM"
-    
     #ekranın alabileceği maks genişlik, yükseklik değerleri
     MAKS_EKRAN_GENISLIK_YATAY=3840
     MAKS_EKRAN_YUKSEKLIK_YATAY=2160
@@ -251,103 +293,11 @@ class EkranSabit(metaclass=SabitMetaClass):
     MAKS_EKRAN_GENISLIK_KARE=3840
     MAKS_EKRAN_YUKSEKLIK_KARE=3840
         
-    #PANEL_SOL, PANEL_SAG, PANEL_ALT, PANEL_UST, PANEL_YARISMA     
-    PANEL_IC_BOSLUK_ORAN=50
-    PANEL_DIS_BOSLUK_ORAN=50
-    PANEL_KENARLIK_KALINLIK_ORAN=400
-
-    #solPanel,yarismaPanel,sagPanel genişlik oranları
-    PANEL_SOL_GENISLIK_ORAN=.15
-    PANEL_YARISMA_GENISLIK_ORAN=.7 #aynı zamanda, sahanın; ekran genişliğine oranı.
-    PANEL_SAG_GENISLIK_ORAN=.15
-
-    #yarışma panelinde; sahanın altında ve üstünde alan bırakıldı
-    PANEL_YARISMA_YUKSEKLIK_ORAN=.8
-    PANEL_UST_YUKSEKLIK_ORAN=.1
-    PANEL_ALT_YUKSEKLIK_ORAN=.1
-
-    #panel renk ayarları
-    PANEL_SOL_KENARLIK_RENK=(.118,.565,1,1)
-    PANEL_SOL_AYIRICI_RENK=(.118,.565,1,.1)
-    PANEL_SOL_ARKA_PLAN_RENK=(.2,.2,.2,.3)
-
-    
-    PANEL_SAG_KENARLIK_RENK=(1,.6,0,1)
-    PANEL_SAG_AYIRICI_RENK=(1,.6,0,1)
-    PANEL_SAG_ARKA_PLAN_RENK=(.2,.2,.2,.3)
-    
-    PANEL_SAG_ARKA_PLAN_RENK=(.2,.2,.2,.3)
-
-    PANEL_ALT_KENARLIK_RENK=(.157,.843,.235,.5)
-    PANEL_ALT_ARKA_PLAN_RENK=(.2,.2,.2,.3)
-    PANEL_UST_KENARLIK_RENK=(.157,.843,.235,.5)
-    PANEL_UST_ARKA_PLAN_RENK=(.2,.2,.2,.3)
-    PANEL_YARISMA_KENARLIK_RENK=(.157,.843,.235,1)
-    PANEL_YARISMA_ARKA_PLAN_RENK=(.2,.2,.2,.3)
-
-    #etiket ayarları
-    METIN_ANAHTAR='metin'
-    METIN_RENK_ANAHTAR='metin_renk'
-    ARKA_PLAN_RENK_ANAHTAR='arka_plan_renk'
-
-    ETIKET_BASLIK_TIP_ANAHTAR='etiket_baslik_tip'
-    ETIKET_YUKSEKLIK_ORAN_ANAHTAR='yukseklik_oran'
-    ETIKET_YAZI_BOYUT_ORAN_ANAHTAR='yazi_boyut'
-    ETIKET_IC_BOSLUK_ANAHTAR='ic_bosluk'
-
-
-    ETIKET_AYAR={
-        EtiketTip.BASLIK:{
-        ETIKET_YUKSEKLIK_ORAN_ANAHTAR:{EtiketBaslikTip.BASLIK1:20,EtiketBaslikTip.BASLIK2:22,EtiketBaslikTip.BASLIK3:24},
-        ETIKET_YAZI_BOYUT_ORAN_ANAHTAR:{EtiketBaslikTip.BASLIK1:3,EtiketBaslikTip.BASLIK2:3.25,EtiketBaslikTip.BASLIK3:3.5},
-        ETIKET_IC_BOSLUK_ANAHTAR:{EtiketBaslikTip.BASLIK1:15,EtiketBaslikTip.BASLIK2:13,EtiketBaslikTip.BASLIK3:10}},
-
-        EtiketTip.LISTE:{ETIKET_YUKSEKLIK_ORAN_ANAHTAR:25,ETIKET_YAZI_BOYUT_ORAN_ANAHTAR:3,ETIKET_IC_BOSLUK_ANAHTAR:24}
-    }
-
-    
-    ETIKET_YARISMACI_DURUM_AYAR={
-        METIN_RENK_ANAHTAR:{
-            YarismaciDurumTip.TAMAMLADI:(1,.6,0,1),
-            YarismaciDurumTip.YARISIYOR:(.157,.843,.235,1),
-            YarismaciDurumTip.SIRADA:(.118,.565,1,1),
-            YarismaciDurumTip.BEKLIYOR:(.059,.283,.5,1)
-        },
-        METIN_ANAHTAR:{
-            YarismaciDurumTip.TAMAMLADI:' [Tamamladı] ',
-            YarismaciDurumTip.YARISIYOR:' [Yarışıyor] ',
-            YarismaciDurumTip.SIRADA:' [Sırada] ',
-            YarismaciDurumTip.BEKLIYOR:' [Bekliyor] '
-        }  
-    }
-
-    ETIKET_SKOR_AYAR={
-        METIN_RENK_ANAHTAR:{
-            MadalyaTip.ALTIN:(0,0,0,1),
-            MadalyaTip.GUMUS:(0,0,0,1),
-            MadalyaTip.BRONZ:(0,0,0,1),
-            MadalyaTip.YOK:(1,1,1,1)
-        },
-        ARKA_PLAN_RENK_ANAHTAR:{
-            MadalyaTip.ALTIN:(.937, .794, .015,1),
-            MadalyaTip.GUMUS:(.769,.769,.769,1),
-            MadalyaTip.BRONZ:(.804, .498, .196,1),
-            MadalyaTip.YOK:(0,0,0,0)
-        }
-    }
-
-
-
-
-
-
     #labirent çizimi ile alakalı değerler
     LABIRENT_KENARLIK_YARIM_ORAN=10
 
     #labirent görseli için : alt-üst(2+2), sol-sağ(2+2) taraflardan kenarlık kalınlığının 2 katı kadar küçültme yapılacak
     RENDER_KUCULTME_CARPAN=2
-
-
 
 
     @staticmethod
@@ -363,23 +313,66 @@ class EkranSabit(metaclass=SabitMetaClass):
                 maks_ekran_genislik=EkranSabit.MAKS_EKRAN_GENISLIK_KARE
                 maks_ekran_yukseklik=EkranSabit.MAKS_EKRAN_YUKSEKLIK_KARE
 
-        
-        maks_saha_genislik=maks_ekran_genislik*EkranSabit.PANEL_YARISMA_GENISLIK_ORAN
-        maks_saha_yukseklik=maks_ekran_yukseklik*EkranSabit.PANEL_YARISMA_YUKSEKLIK_ORAN
+        maks_saha_genislik=maks_ekran_genislik*PanelSabit.GENISLIK_ORAN[PanelTip.YARISMA]
+        maks_saha_yukseklik=maks_ekran_yukseklik*PanelSabit.YUKSEKLIK_ORAN[PanelTip.YARISMA_SAHA]
 
-        return {EkranSabit.MAKS_SAHA_GENISLIK_ANAHTAR:maks_saha_genislik,
-            EkranSabit.MAKS_SAHA_YUKSEKLIK_ANAHTAR:maks_saha_yukseklik}
+        return {AnahtarSabit.MAKS_SAHA_GENISLIK:maks_saha_genislik,
+            AnahtarSabit.MAKS_SAHA_YUKSEKLIK:maks_saha_yukseklik}
     
+class EtiketSabit(metaclass=SabitMetaClass):
+    AYAR={
+        EtiketTip.BASLIK:{
+            AnahtarSabit.METIN_RENK:(0.945, 0.961, 0.976, 1),
+            AnahtarSabit.ARKA_PLAN_RENK:(0,0,0,0),
+            AnahtarSabit.YUKSEKLIK_ORAN:{EtiketBaslikTip.BASLIK1:20,EtiketBaslikTip.BASLIK2:20,EtiketBaslikTip.BASLIK3:22,EtiketBaslikTip.BASLIK4:24},
+            AnahtarSabit.YAZI_BOYUT_ORAN:{EtiketBaslikTip.BASLIK1:2.75,EtiketBaslikTip.BASLIK2:3,EtiketBaslikTip.BASLIK3:3.25,EtiketBaslikTip.BASLIK4:3.5},
+            AnahtarSabit.IC_BOSLUK:{EtiketBaslikTip.BASLIK1:18,EtiketBaslikTip.BASLIK2:15,EtiketBaslikTip.BASLIK3:13,EtiketBaslikTip.BASLIK4:10}},
+
+        EtiketTip.LISTE:{
+            AnahtarSabit.METIN_RENK:(1,1,1,1),
+            AnahtarSabit.ARKA_PLAN_RENK:(0,0,0,0),
+            AnahtarSabit.YUKSEKLIK_ORAN:25,
+            AnahtarSabit.YAZI_BOYUT_ORAN:3,
+            AnahtarSabit.IC_BOSLUK:24}
+    }
+
+    YARISMACI_DURUM_AYAR={
+        AnahtarSabit.METIN_RENK:{
+            YarismaciDurumTip.TAMAMLADI:(0.984, 0.749, 0.141, 1),
+            YarismaciDurumTip.YARISIYOR:(0.204, 0.827, 0.600, 1),
+            YarismaciDurumTip.SIRADA:(0.220, 0.741, 0.973, 1),
+            YarismaciDurumTip.BEKLIYOR:(0.580, 0.639, 0.722, 1)
+        },
+        AnahtarSabit.METIN:{
+            YarismaciDurumTip.TAMAMLADI:' [Tamamladı] ',
+            YarismaciDurumTip.YARISIYOR:' [Yarışıyor] ',
+            YarismaciDurumTip.SIRADA:' [Sırada] ',
+            YarismaciDurumTip.BEKLIYOR:' [Bekliyor] '
+        }  
+    }
+
+    SKOR_AYAR={
+        AnahtarSabit.METIN_RENK:{
+            MadalyaTip.ALTIN:(.059,.090,.165,1),
+            MadalyaTip.GUMUS:(.059,.090,.165,1),
+            MadalyaTip.BRONZ:(.972,.980,.988,1),
+            MadalyaTip.YOK:(0.796, 0.835, 0.882, 1)
+        },
+        AnahtarSabit.ARKA_PLAN_RENK:{
+            MadalyaTip.ALTIN:(0.918, 0.702, 0.031, 1),
+            MadalyaTip.GUMUS:(0.796, 0.835, 0.882, 1),
+            MadalyaTip.BRONZ:(0.851, 0.467, 0.024, 1),
+            MadalyaTip.YOK:(0,0,0,0)
+        }
+    }
+
+class DugmeSabit(metaclass=SabitMetaClass):
+    PASIF_RENK=(0.200, 0.255, 0.333, 1)
 
 class LabirentSabit(metaclass=SabitMetaClass):
-    KENARLIK_RENK=(148/255, 163/255, 184/255,1)
+    KENARLIK_RENK=(0.392, 0.455, 0.545, 1)
+    ARKA_PLAN_RENK=(0.086, 0.122, 0.188, 1)
     MINIMUM_COZUM_UZUNLUGU_ORAN=0.5
-    SATIR_ANAHTAR="SATIR"
-    SUTUN_ANAHTAR="SUTUN"
-    BASLANGIC_SATIR_NUMARA_ANAHTAR="BASLANGIC_SATIR_NUMARA"
-    BASLANGIC_SUTUN_NUMARA_ANAHTAR="BASLANGIC_SUTUN_NUMARA"
-    BITIS_SATIR_NUMARA_ANAHTAR="BITIS_SATIR_NUMARA"
-    BITIS_SUTUN_NUMARA_ANAHTAR="BITIS_SUTUN_NUMARA"
 
 #Yarışmadaki animasyona ilişkin sabit değerler
 class AnimasyonSabit(metaclass=SabitMetaClass):
@@ -390,10 +383,9 @@ class AnimasyonSabit(metaclass=SabitMetaClass):
     GERI_SAYIM_GECIKME=1
 
 class AnaPencereSabit(metaclass=SabitMetaClass):
-    RENK=(15/255, 23/255, 42/255,1)
+    RENK=(0.059, 0.090, 0.165, 1)
     ACIKLAMA_GOZ_GORSEL_YUKLEME="Göz görselleri yükleniyor"
     ACIKLAMA_RESEPTOR_GORSEL_YUKLEME="Reseptör görselleri yükleniyor"
-
 
 class AcilirPencereSabit(metaclass=SabitMetaClass):
     PENCERE_GENISLIK_ORAN=.9     #Açılır pencerenin genişliğinin, ana pencerenin genişliğine oranı

@@ -7,7 +7,7 @@ from kivy.clock import Clock
 from kivy.atlas import Atlas
 from kivy.graphics import Color, Line, Ellipse, Fbo, Rectangle
 
-from sabitler import DuvarDurum,HucreSabit,EkranSabit,LabirentSabit,ImajTip,ImajSabit,GozTip,GozAksiyon,Yon,DikdortgenTip,HucreNokta
+from sabitler import AnahtarSabit,DuvarDurum,HucreSabit,EkranSabit,LabirentSabit,ImajTip,ImajSabit,GozTip,GozAksiyon,Yon,DikdortgenTip,HucreNokta
 from temel import Konum
 
 class KaynakYukleyici:
@@ -194,8 +194,8 @@ class LabirentStatikImaj(StatikImaj):
         
     def _gercek_degerler_hesapla(self):#niteliklerin değerleri hesaplanıyor
         maks=EkranSabit.maks_saha_boyut(self.__labirent.dikdortgen_tip)
-        maks_saha_genislik=maks[EkranSabit.MAKS_SAHA_GENISLIK_ANAHTAR]
-        maks_saha_yukseklik=maks[EkranSabit.MAKS_SAHA_YUKSEKLIK_ANAHTAR]       
+        maks_saha_genislik=maks[AnahtarSabit.MAKS_SAHA_GENISLIK]
+        maks_saha_yukseklik=maks[AnahtarSabit.MAKS_SAHA_YUKSEKLIK]       
 
         self._gercek_genislik_canvas,self._gercek_yukseklik_canvas=self.__olcekle(maks_saha_genislik,maks_saha_yukseklik)#labirentin çizileceği alanın genişlik ve yükseklik
         
@@ -230,24 +230,20 @@ class LabirentStatikImaj(StatikImaj):
         fbo.clear_buffer()
 
         with fbo:
-            #self.__izgara_ciz()
-            #Color(0.07, 0.09, 0.12, 1)
-            Color(rgba=LabirentSabit.KENARLIK_RENK)
+            self.__boya_arka_plan()
             self.__ciz_cerceve()
-
-            # Duvarların çizimi
             self.__ciz_duvar()
             
             # Çözüm yolu veya Başlangıç/Bitiş hücrelerinin boyanması
-            hucre_tip=HucreSabit.TIP[HucreSabit.TIP_YOL_ANAHTAR]
+            hucre_tip=HucreSabit.TIP[AnahtarSabit.YOL]
             for hucre_numara in range(self.__labirent.cozum_yolu_uzunlugu):
-                self.__boya_hucre(self.__labirent.cozum_yolu_hucre(hucre_numara),hucre_tip[HucreSabit.TIP_UZUNLUK_CARPAN_ANAHTAR],hucre_tip[HucreSabit.TIP_RENK_ANAHTAR])
+                self.__boya_hucre(self.__labirent.cozum_yolu_hucre(hucre_numara),hucre_tip[AnahtarSabit.UZUNLUK_CARPAN],hucre_tip[AnahtarSabit.RENK])
 
-            hucre_tip=HucreSabit.TIP[HucreSabit.TIP_BASLANGIC_ANAHTAR]
-            self.__boya_hucre(Konum(self.__labirent.baslangic_satir_numarasi,self.__labirent.baslangic_sutun_numarasi),hucre_tip[HucreSabit.TIP_UZUNLUK_CARPAN_ANAHTAR],hucre_tip[HucreSabit.TIP_RENK_ANAHTAR])
+            hucre_tip=HucreSabit.TIP[AnahtarSabit.BASLANGIC]
+            self.__boya_hucre(Konum(self.__labirent.baslangic_satir_numarasi,self.__labirent.baslangic_sutun_numarasi),hucre_tip[AnahtarSabit.UZUNLUK_CARPAN],hucre_tip[AnahtarSabit.RENK])
 
-            hucre_tip=HucreSabit.TIP[HucreSabit.TIP_BITIS_ANAHTAR]
-            self.__boya_hucre(Konum(self.__labirent.bitis_satir_numara,self.__labirent.bitis_sutun_numara),hucre_tip[HucreSabit.TIP_UZUNLUK_CARPAN_ANAHTAR],hucre_tip[HucreSabit.TIP_RENK_ANAHTAR])
+            hucre_tip=HucreSabit.TIP[AnahtarSabit.BITIS]
+            self.__boya_hucre(Konum(self.__labirent.bitis_satir_numara,self.__labirent.bitis_sutun_numara),hucre_tip[AnahtarSabit.UZUNLUK_CARPAN],hucre_tip[AnahtarSabit.RENK])
 
         fbo.draw()
 
@@ -260,10 +256,18 @@ class LabirentStatikImaj(StatikImaj):
 
         return (self.__labirent.sutun_sayisi*olcek_faktor,self.__labirent.satir_sayisi*olcek_faktor)
 
+    def __boya_arka_plan(self):
+        Color(rgba=LabirentSabit.ARKA_PLAN_RENK)
+        Rectangle(pos=(self._gercek_sol_x_render,self._gercek_alt_y_render),size=(self._gercek_genislik_render, self._gercek_yukseklik_render))
+
+        
+
     def __ciz_cerceve(self):
+        Color(rgba=LabirentSabit.KENARLIK_RENK)
         Line(close="True", width=self._gercek_kenarlik_yarim,rectangle=(self._gercek_sol_x_render,self._gercek_alt_y_render, self._gercek_genislik_render, self._gercek_yukseklik_render))
 
     def __ciz_duvar(self):
+        Color(rgba=LabirentSabit.KENARLIK_RENK)
         for satir_numarasi in range(self.__labirent.satir_sayisi):
             for sutun_numarasi in range(self.__labirent.sutun_sayisi-1):
                 duvar=self.__labirent.duvar(self.__labirent.hucre(satir_numarasi,sutun_numarasi),self.__labirent.hucre(satir_numarasi,sutun_numarasi+1))
