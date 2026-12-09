@@ -11,8 +11,11 @@ from kivy.config import Config
 #Config.set('graphics', 'top', '0')
 #Config.set('graphics', 'left', '2180') 
 #Config.set('graphics', 'top', '1')
-Config.set('graphics', 'window_state', 'maximized') 
+#Config.set('graphics', 'window_state', 'maximized') 
 #Config.set('graphics', 'fullscreen', 'auto')
+
+#Config.set('graphics', 'width', '480')
+Config.set('graphics', 'height', '640')
 import time
 
 from kivy.app import App

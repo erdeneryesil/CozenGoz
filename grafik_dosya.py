@@ -7,16 +7,15 @@ from kivy.clock import Clock
 from kivy.atlas import Atlas
 from kivy.graphics import Color, Line, Ellipse, Fbo, Rectangle
 
-from sabitler import AnahtarSabit,DuvarDurum,HucreSabit,EkranSabit,LabirentSabit,ImajTip,ImajSabit,GozTip,GozAksiyon,Yon,DikdortgenTip,HucreNokta
+from sabitler import AnahtarSabit,DuvarDurum,HucreSabit,EkranSabit,LabirentImajSabit,ImajTip,AnimasyonImajSabit,GozTip,GozAksiyon,Yon,DikdortgenTip,HucreNokta
 from temel import Konum
 
+from kivy.clock import mainthread
 class KaynakYukleyici:
     @staticmethod
-    def atlas_dosya(imaj_sinif,aksiyon_sinif=None,tip_sinif=None,yon_sinif=None):
-        #imaj_sinif.atlas_yuklendi_guncelle(False)
-    
-        # Başlangıçta durum tespiti yaparak döngü içindeki 'if' yükünü azaltıyoruz
-        aksiyonlar= aksiyon_sinif if aksiyon_sinif else [None]
+    def atlas_dosya_adimli(imaj_sinif, aksiyon_sinif=None, tip_sinif=None, yon_sinif=None):
+        """Her yield adımında yalnızca 1 kare yükleyen generator."""
+        aksiyonlar = aksiyon_sinif if aksiyon_sinif else [None]
         tipler = tip_sinif if tip_sinif else [None]
         yonler = yon_sinif if yon_sinif else [None]
         dizin = imaj_sinif.dizin()
@@ -24,13 +23,13 @@ class KaynakYukleyici:
         for tip in tipler:
             atlas_ad = imaj_sinif.atlas_dosya() if tip is None else imaj_sinif.atlas_dosya(tip)
             atlas = Atlas(f"{dizin}/{atlas_ad}")
+            yield  # Atlas dosyası yüklendiğinde arayüze nefes aldır
 
             for yon in yonler:
                 for aksiyon in aksiyonlar:
-                    # Parametre yapısına göre metod seçimi
                     if yon_sinif:
-                        kare_ad_numarasiz = imaj_sinif.kare_ad(aksiyon,yon)
-                        kare_sayisi = imaj_sinif.kare_sayisi(aksiyon,yon)
+                        kare_ad_numarasiz = imaj_sinif.kare_ad(aksiyon, yon)
+                        kare_sayisi = imaj_sinif.kare_sayisi(aksiyon, yon)
                     else:
                         if aksiyon:
                             kare_ad_numarasiz = imaj_sinif.kare_ad(aksiyon)
@@ -41,16 +40,14 @@ class KaynakYukleyici:
 
                     for kare_numara in range(kare_sayisi):
                         kare_ad = f"{kare_ad_numarasiz}{kare_numara}"
-                        
-                        # Atlas içinden resmi çek ve dönüştür
                         ham_kare = CoreImage(atlas[kare_ad])
                         
-                        # Ekleme işlemini duruma göre yap
                         if tip_sinif and yon_sinif:
-                            imaj_sinif.kare_ekle(ham_kare,aksiyon,tip, yon)
+                            imaj_sinif.kare_ekle(ham_kare, aksiyon, tip, yon)
                         else:
                             imaj_sinif.kare_ekle(ham_kare)
-
+                        
+                        yield  # Her kareden sonra arayüzün (GIF'in) çizilmesine izin ver
 class StatikImaj(Image):
     #Canvas imajın tamamı, kenar boşlukları dahil
     #Render imajın içeriği, kenar boşluklarından arındırılmış hali
@@ -103,7 +100,7 @@ class StatikImaj(Image):
     def _guncel_ust_y_render(self,ebeveyn):
         return self._guncel_ust_y_canvas(ebeveyn)-(self._guncel_yukseklik_canvas-self._guncel_yukseklik_render)/2#kenarlık kalınlığı hesaba dahil edilmiyor
     
-class LabirentStatikImaj(StatikImaj):
+class LabirentImaj(StatikImaj):
     #Canvas imajın tamamı, kenar boşlukları dahil
     #Render imajın içeriği, kenar boşluklarından arındırılmış hali
     def __init__(self,labirent,**kwargs):
@@ -257,17 +254,17 @@ class LabirentStatikImaj(StatikImaj):
         return (self.__labirent.sutun_sayisi*olcek_faktor,self.__labirent.satir_sayisi*olcek_faktor)
 
     def __boya_arka_plan(self):
-        Color(rgba=LabirentSabit.ARKA_PLAN_RENK)
+        Color(rgba=LabirentImajSabit.ARKA_PLAN_RENK)
         Rectangle(pos=(self._gercek_sol_x_render,self._gercek_alt_y_render),size=(self._gercek_genislik_render, self._gercek_yukseklik_render))
 
         
 
     def __ciz_cerceve(self):
-        Color(rgba=LabirentSabit.KENARLIK_RENK)
+        Color(rgba=LabirentImajSabit.KENARLIK_RENK)
         Line(close="True", width=self._gercek_kenarlik_yarim,rectangle=(self._gercek_sol_x_render,self._gercek_alt_y_render, self._gercek_genislik_render, self._gercek_yukseklik_render))
 
     def __ciz_duvar(self):
-        Color(rgba=LabirentSabit.KENARLIK_RENK)
+        Color(rgba=LabirentImajSabit.KENARLIK_RENK)
         for satir_numarasi in range(self.__labirent.satir_sayisi):
             for sutun_numarasi in range(self.__labirent.sutun_sayisi-1):
                 duvar=self.__labirent.duvar(self.__labirent.hucre(satir_numarasi,sutun_numarasi),self.__labirent.hucre(satir_numarasi,sutun_numarasi+1))
@@ -403,16 +400,16 @@ class AnimasyonImaj(Image):
 
 class ReseptorImaj(AnimasyonImaj):
     #SABİTLER
-    _DIZIN=ImajSabit.DIZIN[ImajTip.RESEPTOR_IMAJ]
-    _ATLAS_DOSYA=ImajSabit.ATLAS_DOSYA[ImajTip.RESEPTOR_IMAJ]
-    _KARE_AD=ImajSabit.KARE_AD[ImajTip.RESEPTOR_IMAJ]
-    _KARE_SAYISI=ImajSabit.KARE_SAYISI[ImajTip.RESEPTOR_IMAJ]
-    _GECIKME=ImajSabit.GECIKME[ImajTip.RESEPTOR_IMAJ]
-    _ORIJINAL_BOYUT=ImajSabit.ORIJINAL_BOYUT[ImajTip.RESEPTOR_IMAJ]
-    _BOYUT_ORAN=ImajSabit.BOYUT_ORAN[ImajTip.RESEPTOR_IMAJ]#hücre genişliğine oranı
-    _ANIMASYON_TEKRAR=ImajSabit.ANIMASYON_TEKRAR[ImajTip.RESEPTOR_IMAJ] # Animasyon kaç kere çalışacak
+    _DIZIN=AnimasyonImajSabit.DIZIN[ImajTip.RESEPTOR_IMAJ]
+    _ATLAS_DOSYA=AnimasyonImajSabit.ATLAS_DOSYA[ImajTip.RESEPTOR_IMAJ]
+    _KARE_AD=AnimasyonImajSabit.KARE_AD[ImajTip.RESEPTOR_IMAJ]
+    _KARE_SAYISI=AnimasyonImajSabit.KARE_SAYISI[ImajTip.RESEPTOR_IMAJ]
+    _GECIKME=AnimasyonImajSabit.GECIKME[ImajTip.RESEPTOR_IMAJ]
+    _ORIJINAL_BOYUT=AnimasyonImajSabit.ORIJINAL_BOYUT[ImajTip.RESEPTOR_IMAJ]
+    _BOYUT_ORAN=AnimasyonImajSabit.BOYUT_ORAN[ImajTip.RESEPTOR_IMAJ]#hücre genişliğine oranı
+    _ANIMASYON_TEKRAR=AnimasyonImajSabit.ANIMASYON_TEKRAR[ImajTip.RESEPTOR_IMAJ] # Animasyon kaç kere çalışacak
     
-    _kare=ImajSabit.BOS_KARE[ImajTip.RESEPTOR_IMAJ]
+    _kare=AnimasyonImajSabit.BOS_KARE[ImajTip.RESEPTOR_IMAJ]
     _atlas_yuklendi=False # atlas dosyasının yüklenip yüklenmediğini kontrol edeceğimiz değişken. Yüklendiğine True olacak
 
     def __init__(self,**kwargs):
@@ -482,17 +479,17 @@ class ReseptorImaj(AnimasyonImaj):
         self.center_y=y
                     
 class GozImaj(AnimasyonImaj):#animasyon ve çizim işlemlerinin yürütüleceğin sınıf
-    _DIZIN=ImajSabit.DIZIN[ImajTip.GOZ_IMAJ]
-    _ATLAS_DOSYA=ImajSabit.ATLAS_DOSYA[ImajTip.GOZ_IMAJ]
-    _KARE_AD=ImajSabit.KARE_AD[ImajTip.GOZ_IMAJ]
-    _KARE_SAYISI=ImajSabit.KARE_SAYISI[ImajTip.GOZ_IMAJ]
-    _GECIKME=ImajSabit.GECIKME[ImajTip.GOZ_IMAJ]
-    _ORIJINAL_BOYUT=ImajSabit.ORIJINAL_BOYUT[ImajTip.GOZ_IMAJ]
-    _BOYUT_ORAN=ImajSabit.BOYUT_ORAN[ImajTip.GOZ_IMAJ]
-    _ANIMASYON_TEKRAR=ImajSabit.ANIMASYON_TEKRAR[ImajTip.GOZ_IMAJ]
+    _DIZIN=AnimasyonImajSabit.DIZIN[ImajTip.GOZ_IMAJ]
+    _ATLAS_DOSYA=AnimasyonImajSabit.ATLAS_DOSYA[ImajTip.GOZ_IMAJ]
+    _KARE_AD=AnimasyonImajSabit.KARE_AD[ImajTip.GOZ_IMAJ]
+    _KARE_SAYISI=AnimasyonImajSabit.KARE_SAYISI[ImajTip.GOZ_IMAJ]
+    _GECIKME=AnimasyonImajSabit.GECIKME[ImajTip.GOZ_IMAJ]
+    _ORIJINAL_BOYUT=AnimasyonImajSabit.ORIJINAL_BOYUT[ImajTip.GOZ_IMAJ]
+    _BOYUT_ORAN=AnimasyonImajSabit.BOYUT_ORAN[ImajTip.GOZ_IMAJ]
+    _ANIMASYON_TEKRAR=AnimasyonImajSabit.ANIMASYON_TEKRAR[ImajTip.GOZ_IMAJ]
 
     _atlas_yuklendi=False # atlas dosyalarının yüklenip yğklenmediğini kontrol edeceğimiz değişken. Yüklendiğine True olacak
-    _kare=ImajSabit.BOS_KARE[ImajTip.GOZ_IMAJ]
+    _kare=AnimasyonImajSabit.BOS_KARE[ImajTip.GOZ_IMAJ]
 
     def __init__(self,tip,yon,**kwargs):
         super().__init__(**kwargs)

@@ -9,10 +9,10 @@ class ImajTip(IntEnum):
     RESEPTOR_IMAJ=1
     
 class GozTip(IntEnum):
-    GOZ1=1
-    GOZ2=2
-    GOZ3=3
-    GOZ4=4
+    GOZ_1=1
+    GOZ_2=2
+    GOZ_3=3
+    GOZ_4=4
 
 class GozAksiyon(IntEnum):
     BEKLE=0
@@ -149,10 +149,10 @@ class YarismaciDurumTip(IntEnum):
     BEKLIYOR=3
 
 class EtiketBaslikTip(IntEnum):
-    BASLIK1=0   #en büyük başlık
-    BASLIK2=1
-    BASLIK3=2
-    BASLIK4=3
+    BASLIK_1=0   #en büyük başlık
+    BASLIK_2=1
+    BASLIK_3=2
+    BASLIK_4=3
         
 #SABİT DEĞERLERİ İÇEREN STATİK SINIFLAR
 class SabitMetaClass(type):#sadece sabit değerleri içerecek olan statik sınıflar, bu sınıftan metaclass ile kalıtım alacak
@@ -162,7 +162,34 @@ class SabitMetaClass(type):#sadece sabit değerleri içerecek olan statik sını
 
     def __delattr__(cls, name):
         raise AttributeError(f"'{cls.__name__}' statik bir sınıftır; '{name}' sabiti silinemez.")
+class RenkSabit(metaclass=SabitMetaClass):
+    SEFFAF=(0,0,0,0)
 
+    SIYAH=(0,0,0,1)
+    
+    BEYAZ_1=(.945, .961, .976, 1)
+    BEYAZ_2=(.972, .980, .988, 1)
+    BEYAZ_3=(1,1,1,1)
+
+    GRI_1=(.059, .090, .165, 1)
+    GRI_2=(.118, .161, .231, 1)
+    GRI_3=(.200, .255, .333, 1)
+    GRI_4=(.392, .455, .545, 1)
+    GRI_5=(.580, .639, .722, 1)
+    GRI_6=(.796, .835, .882, 1)
+
+    AMBER_1=(.851, .467, .024, 1)
+    AMBER_2=(.918, .702, .031, 1)
+    AMBER_3=(.984, .749, .141, 1)
+    
+    MAVI=(.220, .741, .973, 1)
+    LACIVERT=(.086, .122, .188, 1)
+
+    TURUNCU=(.984, .573, .235, 1)
+
+    YESIL=(.204, .827, .600, 1)
+    
+    
 class AnahtarSabit(metaclass=SabitMetaClass):
     BASLANGIC="baslangic"
     BITIS="bitis"
@@ -190,12 +217,15 @@ class AnahtarSabit(metaclass=SabitMetaClass):
     BASLANGIC_SUTUN_NUMARA="baslangic_sutun_numara"
     BITIS_SATIR_NUMARA="bitis_satir_numara"
     BITIS_SUTUN_NUMARA="bitis_sutun_numara"
+    
+class AnimasyonImajSabit(metaclass=SabitMetaClass):
+    EPSILON=1/120 #Epsilon Değeri (Hassas Zamanlama Payı)
+    ANIMASYON_GECIKME=1/60
 
-class ImajSabit(metaclass=SabitMetaClass):
     DIZIN={ImajTip.RESEPTOR_IMAJ:"assets/reseptor",ImajTip.GOZ_IMAJ:"assets/goz"}
     ATLAS_DOSYA={
                     ImajTip.RESEPTOR_IMAJ:"reseptor.atlas",
-                    ImajTip.GOZ_IMAJ:{GozTip.GOZ1:"goz1.atlas",GozTip.GOZ2:"goz2.atlas",GozTip.GOZ3:"goz3.atlas",GozTip.GOZ4:"goz4.atlas"}
+                    ImajTip.GOZ_IMAJ:{GozTip.GOZ_1:"goz1.atlas",GozTip.GOZ_2:"goz2.atlas",GozTip.GOZ_3:"goz3.atlas",GozTip.GOZ_4:"goz4.atlas"}
                 }
     KARE_AD={
                 ImajTip.RESEPTOR_IMAJ:"reseptor-yesil-",
@@ -229,25 +259,25 @@ class ImajSabit(metaclass=SabitMetaClass):
     BOS_KARE={
                 ImajTip.RESEPTOR_IMAJ:[],
                 ImajTip.GOZ_IMAJ:{#animasyonların içerdiği görseller. Yukle.atlas_dosya metodunda yüklenecek
-                    GozTip.GOZ1:{
+                    GozTip.GOZ_1:{
                         Yon.SOL:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
                         Yon.ALT:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
                         Yon.SAG:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
                         Yon.UST:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]}
                     },
-                    GozTip.GOZ2:{
+                    GozTip.GOZ_2:{
                         Yon.SOL:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
                         Yon.ALT:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
                         Yon.SAG:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
                         Yon.UST:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]}
                     },
-                    GozTip.GOZ3:{
+                    GozTip.GOZ_3:{
                         Yon.SOL:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
                         Yon.ALT:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
                         Yon.SAG:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
                         Yon.UST:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]}
                     },
-                    GozTip.GOZ4:{
+                    GozTip.GOZ_4:{
                         Yon.SOL:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
                         Yon.ALT:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
                         Yon.SAG:{GozAksiyon.BEKLE:[],GozAksiyon.GIT:[],GozAksiyon.PATLA:[],GozAksiyon.SOLA_DON:[],GozAksiyon.SAGA_DON:[]},
@@ -259,14 +289,14 @@ class ImajSabit(metaclass=SabitMetaClass):
 class HucreSabit(metaclass=SabitMetaClass):
     TIP={
         AnahtarSabit.BASLANGIC:{
-            AnahtarSabit.RENK:(0.220, 0.741, 0.973, 1),
+            AnahtarSabit.RENK:RenkSabit.MAVI,
 
             AnahtarSabit.UZUNLUK_CARPAN:.15},
         AnahtarSabit.BITIS:{
-            AnahtarSabit.RENK:(0.984, 0.573, 0.235, 1),
+            AnahtarSabit.RENK:RenkSabit.TURUNCU,
             AnahtarSabit.UZUNLUK_CARPAN:.25},
         AnahtarSabit.YOL:{
-            AnahtarSabit.RENK:(0.200, 0.255, 0.333, 1),
+            AnahtarSabit.RENK:RenkSabit.GRI_3,
             AnahtarSabit.UZUNLUK_CARPAN:.1}
         }
 class PanelSabit(metaclass=SabitMetaClass): 
@@ -274,14 +304,14 @@ class PanelSabit(metaclass=SabitMetaClass):
     DIS_BOSLUK_ORAN=50
     KENARLIK_KALINLIK_ORAN=400
 
-    ARKA_PLAN_RENK=(0.118, 0.161, 0.231, 1)
+    ARKA_PLAN_RENK=RenkSabit.GRI_2
     GENISLIK_ORAN={PanelTip.SOL:.15,PanelTip.SAG:.15,PanelTip.YARISMA:.7}
     YUKSEKLIK_ORAN={PanelTip.YARISMA_UST:.05,PanelTip.YARISMA_SAHA:.9,PanelTip.YARISMA_ALT:.05}
-    KENARLIK_RENK={PanelTip.SOL:(0.220, 0.741, 0.973, 1),PanelTip.SAG:(0.984, 0.749, 0.141, 1),PanelTip.YARISMA:(0.204, 0.827, 0.600, 1)}
+    KENARLIK_RENK={PanelTip.SOL:RenkSabit.MAVI,PanelTip.SAG:RenkSabit.AMBER_3,PanelTip.YARISMA:RenkSabit.YESIL}
     
 class AyiriciSabit(metaclass=SabitMetaClass):
     KENARLIK_KALINLIK_ORAN=300
-    RENK=(0.200, 0.255, 0.333, 1)
+    RENK=RenkSabit.GRI_3
 
 class EkranSabit(metaclass=SabitMetaClass):
 
@@ -322,15 +352,15 @@ class EkranSabit(metaclass=SabitMetaClass):
 class EtiketSabit(metaclass=SabitMetaClass):
     AYAR={
         EtiketTip.BASLIK:{
-            AnahtarSabit.METIN_RENK:(0.945, 0.961, 0.976, 1),
-            AnahtarSabit.ARKA_PLAN_RENK:(0,0,0,0),
-            AnahtarSabit.YUKSEKLIK_ORAN:{EtiketBaslikTip.BASLIK1:20,EtiketBaslikTip.BASLIK2:20,EtiketBaslikTip.BASLIK3:22,EtiketBaslikTip.BASLIK4:24},
-            AnahtarSabit.YAZI_BOYUT_ORAN:{EtiketBaslikTip.BASLIK1:2.75,EtiketBaslikTip.BASLIK2:3,EtiketBaslikTip.BASLIK3:3.25,EtiketBaslikTip.BASLIK4:3.5},
-            AnahtarSabit.IC_BOSLUK:{EtiketBaslikTip.BASLIK1:18,EtiketBaslikTip.BASLIK2:15,EtiketBaslikTip.BASLIK3:13,EtiketBaslikTip.BASLIK4:10}},
+            AnahtarSabit.METIN_RENK:RenkSabit.BEYAZ_1,
+            AnahtarSabit.ARKA_PLAN_RENK:RenkSabit.SEFFAF,
+            AnahtarSabit.YUKSEKLIK_ORAN:{EtiketBaslikTip.BASLIK_1:20,EtiketBaslikTip.BASLIK_2:20,EtiketBaslikTip.BASLIK_3:22,EtiketBaslikTip.BASLIK_4:24},
+            AnahtarSabit.YAZI_BOYUT_ORAN:{EtiketBaslikTip.BASLIK_1:2.75,EtiketBaslikTip.BASLIK_2:3,EtiketBaslikTip.BASLIK_3:3.25,EtiketBaslikTip.BASLIK_4:3.5},
+            AnahtarSabit.IC_BOSLUK:{EtiketBaslikTip.BASLIK_1:18,EtiketBaslikTip.BASLIK_2:15,EtiketBaslikTip.BASLIK_3:13,EtiketBaslikTip.BASLIK_4:10}},
 
         EtiketTip.LISTE:{
-            AnahtarSabit.METIN_RENK:(1,1,1,1),
-            AnahtarSabit.ARKA_PLAN_RENK:(0,0,0,0),
+            AnahtarSabit.METIN_RENK:RenkSabit.BEYAZ_3,
+            AnahtarSabit.ARKA_PLAN_RENK:RenkSabit.SEFFAF,
             AnahtarSabit.YUKSEKLIK_ORAN:25,
             AnahtarSabit.YAZI_BOYUT_ORAN:3,
             AnahtarSabit.IC_BOSLUK:24}
@@ -338,10 +368,10 @@ class EtiketSabit(metaclass=SabitMetaClass):
 
     YARISMACI_DURUM_AYAR={
         AnahtarSabit.METIN_RENK:{
-            YarismaciDurumTip.TAMAMLADI:(0.984, 0.749, 0.141, 1),
-            YarismaciDurumTip.YARISIYOR:(0.204, 0.827, 0.600, 1),
-            YarismaciDurumTip.SIRADA:(0.220, 0.741, 0.973, 1),
-            YarismaciDurumTip.BEKLIYOR:(0.580, 0.639, 0.722, 1)
+            YarismaciDurumTip.TAMAMLADI:RenkSabit.AMBER_3,
+            YarismaciDurumTip.YARISIYOR:RenkSabit.YESIL,
+            YarismaciDurumTip.SIRADA:RenkSabit.MAVI,
+            YarismaciDurumTip.BEKLIYOR:RenkSabit.GRI_5
         },
         AnahtarSabit.METIN:{
             YarismaciDurumTip.TAMAMLADI:' [Tamamladı] ',
@@ -353,37 +383,31 @@ class EtiketSabit(metaclass=SabitMetaClass):
 
     SKOR_AYAR={
         AnahtarSabit.METIN_RENK:{
-            MadalyaTip.ALTIN:(.059,.090,.165,1),
-            MadalyaTip.GUMUS:(.059,.090,.165,1),
-            MadalyaTip.BRONZ:(.972,.980,.988,1),
-            MadalyaTip.YOK:(0.796, 0.835, 0.882, 1)
+            MadalyaTip.ALTIN:RenkSabit.GRI_1,
+            MadalyaTip.GUMUS:RenkSabit.GRI_1,
+            MadalyaTip.BRONZ:RenkSabit.BEYAZ_2,
+            MadalyaTip.YOK:RenkSabit.GRI_6
         },
         AnahtarSabit.ARKA_PLAN_RENK:{
-            MadalyaTip.ALTIN:(0.918, 0.702, 0.031, 1),
-            MadalyaTip.GUMUS:(0.796, 0.835, 0.882, 1),
-            MadalyaTip.BRONZ:(0.851, 0.467, 0.024, 1),
-            MadalyaTip.YOK:(0,0,0,0)
+            MadalyaTip.ALTIN:RenkSabit.AMBER_2,
+            MadalyaTip.GUMUS:RenkSabit.GRI_6,
+            MadalyaTip.BRONZ:RenkSabit.AMBER_1,
+            MadalyaTip.YOK:RenkSabit.SEFFAF
         }
     }
 
 class DugmeSabit(metaclass=SabitMetaClass):
-    PASIF_RENK=(0.200, 0.255, 0.333, 1)
+    PASIF_RENK=RenkSabit.GRI_3
 
 class LabirentSabit(metaclass=SabitMetaClass):
-    KENARLIK_RENK=(0.392, 0.455, 0.545, 1)
-    ARKA_PLAN_RENK=(0.086, 0.122, 0.188, 1)
-    MINIMUM_COZUM_UZUNLUGU_ORAN=0.5
+    MINIMUM_COZUM_UZUNLUGU_ORAN=.5
 
-#Yarışmadaki animasyona ilişkin sabit değerler
-class AnimasyonSabit(metaclass=SabitMetaClass):
-    # Epsilon Değeri (Hassas Zamanlama Payı)
-    EPSILON=1/120
-
-    ANIMASYON_GECIKME=1/60
-    GERI_SAYIM_GECIKME=1
-
+class LabirentImajSabit(metaclass=SabitMetaClass):
+    KENARLIK_RENK=RenkSabit.GRI_4
+    ARKA_PLAN_RENK=RenkSabit.LACIVERT
+    
 class AnaPencereSabit(metaclass=SabitMetaClass):
-    RENK=(0.059, 0.090, 0.165, 1)
+    RENK=RenkSabit.GRI_1
     ACIKLAMA_GOZ_GORSEL_YUKLEME="Göz görselleri yükleniyor"
     ACIKLAMA_RESEPTOR_GORSEL_YUKLEME="Reseptör görselleri yükleniyor"
 
@@ -392,4 +416,4 @@ class AcilirPencereSabit(metaclass=SabitMetaClass):
     PENCERE_YUKSEKLIK_ORAN=.9    #Açılır pencerenin yüksekliğinin, ana pencerenin yüksekliğine oranı
     ETIKET_BOYUT_ORAN=.03         #Etiket yazı boyutunun, açılır pencerenin genişliğine oranı
     ETIKET_RENK=[.694,.157,.157,1]       #etiketin yazı rengi
-    ARKAPLAN_RENK=[.8,.8,.8,.7]
+    ARKA_PLAN_RENK=[.8,.8,.8,.7]

@@ -9,7 +9,6 @@
 #:import DugmeSabit sabitler.DugmeSabit
 #:import AnaPencereSabit sabitler.AnaPencereSabit
 
-
 #:import PanelTip sabitler.PanelTip
 #:import EtiketTip sabitler.EtiketTip
 #:import MadalyaTip sabitler.MadalyaTip
@@ -66,7 +65,7 @@
             width:PANEL_KENARLIK_KALINLIK
 
 <EtiketBaslik@Label>:
-    tip:EtiketBaslikTip.BASLIK1
+    tip:EtiketBaslikTip.BASLIK_1
 
     size_hint_y: None
     height: (Window.height if Window.height < Window.width else Window.width) / ETIKET_BASLIK_AYAR[AnahtarSabit.YUKSEKLIK_ORAN][self.tip]
@@ -145,7 +144,7 @@
                 height:panel_sol_baslik.height
                 EtiketBaslik:
                     id:panel_sol_baslik
-                    tip:EtiketBaslikTip.BASLIK2
+                    tip:EtiketBaslikTip.BASLIK_2
                     text:"YARIŞMACILAR"
                     color:PanelSabit.KENARLIK_RENK[PanelTip.SOL]
 
@@ -273,7 +272,7 @@
 
                     markup:True
                     yarisiyor_renk:EtiketSabit.YARISMACI_DURUM_AYAR[AnahtarSabit.METIN_RENK][YarismaciDurumTip.YARISIYOR]
-                    tip:EtiketBaslikTip.BASLIK1
+                    tip:EtiketBaslikTip.BASLIK_1
                     text:f"Şu an yarışan : [color={get_hex_from_color(self.yarisiyor_renk)}]Patlak Stepne[/color]"
                     
                        
@@ -288,7 +287,7 @@
                             #pos:self.pos
                     
 
-                    tip:EtiketBaslikTip.BASLIK1
+                    tip:EtiketBaslikTip.BASLIK_1
                     text:"Hamle Sayısı : 11"
                 
             Panel:
@@ -362,7 +361,7 @@
                 height:panel_sag_baslik.height
                 EtiketBaslik:
                     id:panel_sag_baslik
-                    tip:EtiketBaslikTip.BASLIK2
+                    tip:EtiketBaslikTip.BASLIK_2
                     text:"SKOR TAHTASI"
                     color:PanelSabit.KENARLIK_RENK[PanelTip.SAG]
 

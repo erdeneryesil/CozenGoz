@@ -10,11 +10,11 @@ from kivy.graphics import Color, Line, Ellipse, Fbo
 
 
 from temel import Konum#,Denetle
-from sabitler import AnahtarSabit,HucreSabit,HucreNokta,LabirentSabit,AnimasyonSabit,DikdortgenTip,DuvarDurum,Yon,GozTip,GozAksiyon,Hareket,Yon,ReseptorKonum
+from sabitler import AnahtarSabit,HucreSabit,HucreNokta,LabirentSabit,AnimasyonImajSabit,DikdortgenTip,DuvarDurum,Yon,GozTip,GozAksiyon,Hareket,Yon,ReseptorKonum
 from yarismaci import BenimGozum
 from goz import Reseptor
 
-from grafik_dosya import LabirentStatikImaj,GozImaj,ReseptorImaj
+from grafik_dosya import LabirentImaj,GozImaj,ReseptorImaj
 
 class Hucre(Konum):
     def __init__(self,satir_numarasi,sutun_numarasi):
@@ -326,12 +326,12 @@ class Yarisma:
 
     def __baslangic_islemleri(self):
         self.__labirent=Labirent(8,10)#Labirent(20,5)
-        self.__labirent_imaj=LabirentStatikImaj(self.__labirent)
+        self.__labirent_imaj=LabirentImaj(self.__labirent)
         self.__labirent_imaj.texture.save("labirent_sablonu.png")
     
         goz1=BenimGozum("ROBOT1")
         self.__goz=goz1
-        self.__goz_imaj=GozImaj(GozTip.GOZ1,Yon.baslangic())
+        self.__goz_imaj=GozImaj(GozTip.GOZ_1,Yon.baslangic())
 
         self.__goz_hucre=self.__labirent.baslangic_hucre
         
@@ -346,7 +346,7 @@ class Yarisma:
 
         self.guncelle_olculer()
 
-        self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak,AnimasyonSabit.ANIMASYON_GECIKME)
+        self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak,AnimasyonImajSabit.ANIMASYON_GECIKME)
 
 
     def baslat(self):
@@ -358,13 +358,13 @@ class Yarisma:
         self.__goz_imaj.bekle()
 
     def geri_sayim(self,dt):
-        self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak,AnimasyonSabit.ANIMASYON_GECIKME)
+        self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak,AnimasyonImajSabit.ANIMASYON_GECIKME)
             
             
     def yaris_tik_tak(self,dt):   
 
         if self.__goz_imaj.aksiyon!=GozAksiyon.BEKLE:
-            self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak,AnimasyonSabit.ANIMASYON_GECIKME)
+            self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak,AnimasyonImajSabit.ANIMASYON_GECIKME)
             return
         
         if self.__goz_hucre==self.__labirent.bitis_hucre:           
@@ -373,7 +373,7 @@ class Yarisma:
         
         if not self.__reseptor_guncellendi:
             animasyon_suresi=self.__reseptor_guncelle()
-            self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak, animasyon_suresi+AnimasyonSabit.EPSILON if animasyon_suresi > 0 else AnimasyonSabit.ANIMASYON_GECIKME)
+            self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak, animasyon_suresi+AnimasyonImajSabit.EPSILON if animasyon_suresi > 0 else AnimasyonImajSabit.ANIMASYON_GECIKME)
             return
         
         if self.__goz_imaj.animasyon_tamamlandi:
@@ -387,10 +387,10 @@ class Yarisma:
             goz_hareket = self.__goz.karar_ver(self.__reseptor)
             animasyon_suresi=self.__goz_hareket_uygula(goz_hareket)
             
-            self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak, animasyon_suresi+AnimasyonSabit.EPSILON)
+            self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak, animasyon_suresi+AnimasyonImajSabit.EPSILON)
             return
         
-        self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak, AnimasyonSabit.ANIMASYON_GECIKME)
+        self.__yarisma_saat=Clock.schedule_once(self.yaris_tik_tak, AnimasyonImajSabit.ANIMASYON_GECIKME)
         
     def __goz_hareket_uygula(self,hareket):
         match hareket:
