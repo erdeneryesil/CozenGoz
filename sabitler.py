@@ -189,7 +189,7 @@ class RenkSabit(metaclass=SabitMetaClass):
 
     YESIL=(.204, .827, .600, 1)
     
-    
+
 class AnahtarSabit(metaclass=SabitMetaClass):
     BASLANGIC="baslangic"
     BITIS="bitis"
@@ -412,8 +412,16 @@ class AnaPencereSabit(metaclass=SabitMetaClass):
     ACIKLAMA_RESEPTOR_GORSEL_YUKLEME="Reseptör görselleri yükleniyor"
 
 class AcilirPencereSabit(metaclass=SabitMetaClass):
-    PENCERE_GENISLIK_ORAN=.9     #Açılır pencerenin genişliğinin, ana pencerenin genişliğine oranı
-    PENCERE_YUKSEKLIK_ORAN=.9    #Açılır pencerenin yüksekliğinin, ana pencerenin yüksekliğine oranı
-    ETIKET_BOYUT_ORAN=.03         #Etiket yazı boyutunun, açılır pencerenin genişliğine oranı
-    ETIKET_RENK=[.694,.157,.157,1]       #etiketin yazı rengi
+    PENCERE_GENISLIK_ORAN=.9            #Açılır pencerenin genişliğinin, ana pencerenin genişliğine oranı
+    PENCERE_YUKSEKLIK_ORAN=.9           #Açılır pencerenin yüksekliğinin, ana pencerenin yüksekliğine oranı
     ARKA_PLAN_RENK=[.8,.8,.8,.7]
+
+    ETIKET_BOYUT_ORAN=.05               #Etiket yazı boyutunun, açılır pencerenin genişliğine oranı
+    ETIKET_RENK=[.694,.157,.157,1]      #etiketin yazı rengi
+
+    YUKLENIYOR_GIF_DOSYA="assets/loading.gif"
+    YUKLENIYOR_GIF_ANIMASYON_GECIKME=10/60
+    YUKLENIYOR_GIF_GENISLIK_ORAN=PENCERE_GENISLIK_ORAN*.9
+
+    LOGO_DOSYA="assets/logo.png"
+    LOGO_GENISLIK_ORAN=1#PENCERE_GENISLIK_ORAN*1

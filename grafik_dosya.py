@@ -2,7 +2,7 @@
 
 from abc import ABCMeta, abstractmethod
 
-from kivy.uix.image import Image,CoreImage
+from kivy.uix.image import Image,CoreImage,AsyncImage
 from kivy.clock import Clock
 from kivy.atlas import Atlas
 from kivy.graphics import Color, Line, Ellipse, Fbo, Rectangle
@@ -46,6 +46,7 @@ class KaynakYukleyici:
                             imaj_sinif.kare_ekle(ham_kare, aksiyon, tip, yon)
                         else:
                             imaj_sinif.kare_ekle(ham_kare)
+
                         
                         yield  # Her kareden sonra arayüzün (GIF'in) çizilmesine izin ver
 class StatikImaj(Image):
@@ -99,7 +100,21 @@ class StatikImaj(Image):
         return self._guncel_alt_y_canvas(ebeveyn)+(self._guncel_yukseklik_canvas-self._guncel_yukseklik_render)/2#kenarlık kalınlığı hesaba dahil edilmiyor
     def _guncel_ust_y_render(self,ebeveyn):
         return self._guncel_ust_y_canvas(ebeveyn)-(self._guncel_yukseklik_canvas-self._guncel_yukseklik_render)/2#kenarlık kalınlığı hesaba dahil edilmiyor
-    
+
+
+class YukleniyorGif(AsyncImage):
+    def __init__(self, **kwargs):
+        self.__yuklendi= False
+        super().__init__(**kwargs)
+
+    def on_load(self, *args):
+        if not self.__yuklendi:
+            self.__yuklendi= True
+
+    @property
+    def yuklendi(self):
+        return self.__yuklendi   
+
 class LabirentImaj(StatikImaj):
     #Canvas imajın tamamı, kenar boşlukları dahil
     #Render imajın içeriği, kenar boşluklarından arındırılmış hali

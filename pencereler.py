@@ -13,16 +13,18 @@ from kivy.core.window import Window
 
 from kivy.properties import ObjectProperty
 
-from grafik_dosya import KaynakYukleyici,GozImaj,ReseptorImaj
-from sabitler import AnaPencereSabit, AcilirPencereSabit, AtlasYuklemeBilgi,AcilirPencereTip,AcilirPencereDurum,DosyaTip,GozTip,GozAksiyon,Yon, DikdortgenTip
+from grafik_dosya import YukleniyorGif,KaynakYukleyici,GozImaj,ReseptorImaj
+from sabitler import AnaPencereSabit, AcilirPencereSabit, AtlasYuklemeBilgi,AcilirPencereTip,AcilirPencereDurum,DosyaTip,GozTip,GozAksiyon,Yon
 from labirent import Yarisma
 from kivy.uix.image import Image,CoreImage
+
+
 
 class PencereYonetici(ScreenManager):
     def __init__(self,**kwargs):
         super().__init__(**kwargs)
 
-    
+
 class AcilirPencere(ModalView):
     #logo='assets/loading.gif'
     #logoOrijinalGenislik=2000
@@ -34,10 +36,25 @@ class AcilirPencere(ModalView):
     
     def __init__(self,**kwargs):
         super().__init__(**kwargs)
+        self.size_hint=None,None
+        self.width=Window.width*AcilirPencereSabit.PENCERE_GENISLIK_ORAN
+        self.height=Window.height*AcilirPencereSabit.PENCERE_YUKSEKLIK_ORAN
+
         self.background = ''
         self.background_color = AcilirPencereSabit.ARKA_PLAN_RENK
 
         self.__tip = None
+
+        #pencerenin içeriği
+        self.__yerlesim=None
+        self.__logo_var=None
+        self.__etiket_var=None
+        self.__yukleniyor_gif_var=None
+
+        self.__logo=None
+        self.__etiket = None
+        self.__yukleniyor_gif=None
+        
         self.__durum = None
         self.__saat = None
         self.__dosya_tip = None
@@ -45,40 +62,82 @@ class AcilirPencere(ModalView):
         self.__dosya_yukleme_indis = 0
         self.__aktif_yukleyici = None  # Generator tutacak
         self.auto_dismiss = False
-        self.__etiket = Label()
-        self.__etiket.color = AcilirPencereSabit.ETIKET_RENK
 
-        self.logo_liste=["assets/0.png","assets/1.png","assets/2.png","assets/3.png","assets/4.png","assets/5.png"]
-        self.logo_ind=0
-        self.logo = Image(source=self.logo_liste[self.logo_ind])
         
+
         self.bind(pos=self.boyut_ayarla, size=self.boyut_ayarla)
 
         
+    def __dosya_yukleme_icin_ayarla(self):
+        self.__yerlesim=BoxLayout(orientation='vertical')
+
+        self.__logo_var=True
+        self.__etiket_var=True
+        self.__yukleniyor_gif_var=True
 
 
+        self.__logo=Image(source="assets/logo.png")
+        self.__logo.allow_stretch=True
+        self.__logo.keep_ratio=False
+        self.__logo.size_hint=None,None
+        self.__logo.width=self.width
+        #self.__logo.pos_hint={'x':0}
+        self.__logo.pos_hint={}
+        self.__logo.x=0
+
+        #self.__logo.size_hint=None,None
+        
+
+        self.__yukleniyor_gif = YukleniyorGif(source=AcilirPencereSabit.YUKLENIYOR_GIF_DOSYA,anim_delay=AcilirPencereSabit.YUKLENIYOR_GIF_ANIMASYON_GECIKME)
+        self.__yukleniyor_gif.size_hint=None,None
+
+
+        self.__etiket=Label()
+
+        self.__etiket.color = AcilirPencereSabit.ETIKET_RENK
+
+        #self.logoBoyutAyarla()
+
+        self.__logo_konum_boyut_ayarla()
+        self.__yukleniyor_gif_konum_boyut_ayarla()
+        self.__etiket_konum_boyut_ayarla()
+        
+        self.__yerlesim.add_widget(self.__logo)
+        self.__yerlesim.add_widget(self.__yukleniyor_gif)
+        self.__yerlesim.add_widget(self.__etiket)
+
+        
+        
+        self.add_widget(self.__yerlesim)
+
+
+        #self.__durum=AcilirPencereDurum.ACILMAYA_HAZIR
     def dosya_yukleme_baslat(self, dosya_tip, dosya_yukleme_bilgileri):
+        self.__durum=AcilirPencereDurum.YUKLENIYOR
+        self.__saat = Clock.schedule_interval(self.dosya_yukleme_tik_tak, 2/60)
+
         self.__dosya_yukleme_indis = 0
         self.__tip = AcilirPencereTip.DOSYA_YUKLEME
         self.__dosya_tip = dosya_tip
         self.__dosya_yukleme_bilgileri = dosya_yukleme_bilgileri
         self.__aktif_yukleyici = None
+        
 
+        
         self.__dosya_yukleme_icin_ayarla()
-        # 1/60 saniye (0.016) ile her ekranda akıcı GIF + adım adım yükleme
-        self.__saat = Clock.schedule_interval(self.dosya_yukleme_tik_tak, 0.016)        
+                
+        
+               
         
 
     def dosya_yukleme_tik_tak(self, dt):
-
-        self.logo.x+=1
-        self.logo_ind+=1
-
-        if self.logo_ind==6:
-            self.logo_ind=0
-
-        self.logo.source=self.logo_liste[self.logo_ind]
-
+        
+        if self.__durum==AcilirPencereDurum.YUKLENIYOR:     
+            if not self.__yukleniyor_gif.yuklendi:
+                return
+            else:
+                self.__durum=AcilirPencereDurum.ACILMAYA_HAZIR
+                   
         if self.__durum == AcilirPencereDurum.ACILMAYA_HAZIR:
             self.open()
 
@@ -95,13 +154,11 @@ class AcilirPencere(ModalView):
                 tip_sinif = bilgi.get(AtlasYuklemeBilgi.TIP_SINIF)
                 yon_sinif = bilgi.get(AtlasYuklemeBilgi.YON_SINIF)
                 
-                self.__aktif_yukleyici = KaynakYukleyici.atlas_dosya_adimli(
-                    imaj_sinif, aksiyon_sinif, tip_sinif, yon_sinif
-                )
+                self.__aktif_yukleyici = KaynakYukleyici.atlas_dosya_adimli(imaj_sinif, aksiyon_sinif, tip_sinif, yon_sinif)
+
                 self.__durum = AcilirPencereDurum.ISLEM_DEVAM_EDIYOR
             else:
                 self.__durum = AcilirPencereDurum.ISLEM_BITTI
-
         elif self.__durum == AcilirPencereDurum.ISLEM_DEVAM_EDIYOR:
             try:
                 # Tek bir UI karesinde (frame) 4 görsel karesi yükle (hız/akıcılık dengesi)
@@ -120,34 +177,24 @@ class AcilirPencere(ModalView):
             self.__saat.cancel()
 
     
-    def __tekli_atlas_yukle(self,bilgi):
-        aciklama = bilgi.get(AtlasYuklemeBilgi.ACIKLAMA)
-        self.__etiket.text = aciklama # Bu artık her dosyada güncellenecek
-        
-        imaj_sinif = bilgi.get(AtlasYuklemeBilgi.IMAJ_SINIF)
-        aksiyon_sinif = bilgi.get(AtlasYuklemeBilgi.AKSIYON_SINIF)
-        tip_sinif = bilgi.get(AtlasYuklemeBilgi.TIP_SINIF)
-        yon_sinif = bilgi.get(AtlasYuklemeBilgi.YON_SINIF)
-        
-        # Gerçek yükleme işlemi
-        KaynakYukleyici.atlas_dosya(imaj_sinif, aksiyon_sinif, tip_sinif, yon_sinif)
 
-    def __dosya_yukleme_icin_ayarla(self):
-        self.__durum=AcilirPencereDurum.YUKLENIYOR
-        yerlesim=BoxLayout(orientation='vertical')
 
-        #self.logo=Image(source=AcilirPencere.logo,allow_stretch=False,keep_ratio=True)
-        #self.logo.size_hint=None,None
-        #self.logoBoyutAyarla()
+    def __logo_konum_boyut_ayarla(self):
+        self.__logo.width=self.width
+        self.__logo.pos_hint={}
+        self.__logo.x=0       
 
-        self.__etiket_boyut_ayarla()
+        #self.__logo.size_hint_x=1
+        #self.__logo.width=self.width
+        #print(self.__logo.width)
+        #self.__logo.size_hint_x=AcilirPencereSabit.LOGO_GENISLIK_ORAN
+        #self.__logo.width=self.width*AcilirPencereSabit.LOGO_GENISLIK_ORAN
 
-        yerlesim.add_widget(self.logo)
-        yerlesim.add_widget(self.__etiket)
-        self.add_widget(yerlesim)
-        self.__durum=AcilirPencereDurum.ACILMAYA_HAZIR
 
-    def __etiket_boyut_ayarla(self):
+    def __yukleniyor_gif_konum_boyut_ayarla(self):
+        self.__yukleniyor_gif.width=self.width*AcilirPencereSabit.YUKLENIYOR_GIF_GENISLIK_ORAN
+
+    def __etiket_konum_boyut_ayarla(self):
         self.__etiket.font_size=self.width*AcilirPencereSabit.ETIKET_BOYUT_ORAN
                           
     def boyut_ayarla(self,*args):
@@ -155,7 +202,10 @@ class AcilirPencere(ModalView):
         self.width=Window.width*AcilirPencereSabit.PENCERE_GENISLIK_ORAN
         self.height=Window.height*AcilirPencereSabit.PENCERE_YUKSEKLIK_ORAN
 
-        self.__etiket_boyut_ayarla()
+        self.__logo_konum_boyut_ayarla()
+        self.__yukleniyor_gif_konum_boyut_ayarla()
+        self.__etiket_konum_boyut_ayarla()
+        
     
     def on_pre_open(self):
         self.__durum=AcilirPencereDurum.ACIK
